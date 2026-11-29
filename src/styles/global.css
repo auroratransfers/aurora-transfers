@@ -39,7 +39,7 @@ button { color: inherit; }
 .wordmark > span:last-child { display: grid; gap: 3px; }
 .wordmark small { color: var(--muted); font-size: .61rem; font-weight: 500; letter-spacing: .055em; text-transform: uppercase; }
 .header-wordmark { gap: 0; font-size: 1.4rem; }
-.header-brand-logo { width: clamp(82px, 25vw, 106px); height: auto; aspect-ratio: 693.38 / 118.66; object-fit: contain; object-position: left center; }
+.header-brand-logo { width: clamp(82px, 25vw, 106px); height: auto; }
 .footer-brand-logo { width: 180px; height: auto; }
 .desktop-nav { display: none; align-items: center; gap: 22px; font-size: .875rem; font-weight: 500; }
 .nav-link { position: relative; height: 36px; display: inline-flex; align-items: center; white-space: nowrap; }
