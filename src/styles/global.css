@@ -423,8 +423,7 @@ main { width: min(1152px, calc(100% - 32px)); margin-inline: auto; padding-top: 
 .fleet-image > img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .fleet-figure { margin: 0 0 12px; }
 .fleet-figure .fleet-image { margin-bottom: 4px; }
-.fleet-figure figcaption, .fleet-placeholder { color: var(--muted); font-size: .8rem; }
-.fleet-placeholder { display: grid; place-items: center; }
+.fleet-figure figcaption { color: var(--muted); font-size: .8rem; }
 .content-card-grid h2, .content-card-grid h3 { margin: 15px 0 0; font-size: 1.1rem; }
 .content-card-grid p { flex: 1; margin: 8px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
 .content-card-grid a { display: inline-flex; align-items: center; gap: 5px; margin-top: 20px; color: var(--pink-dark); font-size: .8rem; font-weight: 700; }
