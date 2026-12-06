@@ -21,8 +21,8 @@ const platformPages = {
         { title: "Vozač po satu", text: "Rezervirajte vozilo i profesionalnog vozača za sastanke, razgledavanje, kupnju, večeru ili dan s promjenjivim planom." },
         { title: "Grupe i događaji", text: "Od obiteljskih dolazaka do vjenčanja, konferencija i jahting programa, koordiniramo kapacitet, prtljagu i redoslijed preuzimanja." },
         { title: "Dolazak iz zračne luke", text: "Dodajte broj leta, odaberite doček i započnite odmor ili poslovni put s jasnim mjestom preuzimanja." },
-        { title: "Airport concierge", text: "Za kompleksnije dolaske možemo koordinirati partnera za asistenciju, portira ili prioritetni prolaz. Dostupnost uvijek provjeravamo pojedinačno.", badge: "Pilot" },
-        { title: "Aurora Now", text: "Za brzu vožnju provjeravamo stvarnu dostupnost vozačkih uređaja. Dok se flota širi, prikaz ostaje jasno označen kao pilot.", badge: "Pilot" },
+        { title: "Airport concierge", text: "Za kompleksnije dolaske možemo koordinirati partnera za asistenciju, portira ili prioritetni prolaz. Dostupnost uvijek provjeravamo pojedinačno.", badge: "Beta" },
+        { title: "Aurora Now", text: "Za brzu vožnju provjeravamo stvarnu dostupnost vozačkih uređaja. Dok se flota širi, prikaz ostaje jasno označen kao beta verzija.", badge: "Beta" },
         { title: "Poslovni transferi", text: "Jedan kontakt za hotele, vile, agencije, događaje i tvrtke koje žele uredan sustav naručivanja i evidencije vožnji." }
       ]
     },
@@ -32,7 +32,7 @@ const platformPages = {
         { title: "Jedan operativni kontakt", text: "Za pojedinačne dolaske, veće grupe, promjene leta i posebne zahtjeve." },
         { title: "Rasporedi koji prate vaš program", text: "Dolazak, check-in, marina, restoran, sastanak ili sljedeća destinacija koordiniraju se kao jedna cjelina." },
         { title: "Privatna poveznica za vožnju", text: "Nakon potvrde gost dobiva sigurnu poveznicu za status vožnje i praćenje dodijeljenog vozača." },
-        { title: "B2B program u fazama", text: "Računi, pravila odobravanja i agencijski pristup uvode se postupno, uz jasnu testnu fazu prije produkcije.", badge: "Pilot" }
+        { title: "B2B program u fazama", text: "Računi, pravila odobravanja i agencijski pristup uvode se postupno, uz jasnu testnu fazu prije produkcije.", badge: "Beta" }
       ],
       packages: [
         { title: "Smještaj i vila", text: "Dolazak iz zračne luke, transferi do restorana, marina i dnevni program za goste koji očekuju diskretan servis." },
@@ -48,7 +48,7 @@ const platformPages = {
         { title: "Assisted arrival", text: "Na zahtjev provjeravamo dostupnost partnera za doček, pomoć s prtljagom ili pratnju do vozila.", badge: "Partner-led" },
         { title: "VIP airport request", text: "Za privatne terminale, salone i prioritetne protokole prvo provjeravamo lokalna pravila, cijenu i potvrdu partnera.", badge: "On request" }
       ],
-      includedTitle: "Što nam trebate poslati", included: ["Broj leta i datum dolaska", "Broj putnika, djece i prtljage", "Odredište i željeno vrijeme preuzimanja", "Posebne potrebe, asistenciju ili jezik", "Kontakt osobu koja može potvrditi detalje"], note: "Ne predstavljamo pilotske ili partnerske usluge kao garantirane. Prvo provjeravamo stvarnu dostupnost i tek zatim šaljemo potvrdu.", cta: "Zatražite dolazni plan"
+      includedTitle: "Što nam trebate poslati", included: ["Broj leta i datum dolaska", "Broj putnika, djece i prtljage", "Odredište i željeno vrijeme preuzimanja", "Posebne potrebe, asistenciju ili jezik", "Kontakt osobu koja može potvrditi detalje"], note: "Dostupnost usluga u beta fazi i partnerskih usluga provjeravamo prije slanja potvrde.", cta: "Zatražite dolazni plan"
     },
     help: {
       tag: "Sigurnost i pomoć", title: "Jasna podrška prije, tijekom i nakon vožnje", intro: "Privatni transfer treba imati jednostavan plan i osobu kojoj se možete obratiti. Aurora zato bilježi operativne promjene, prati status vožnje preko privatne poveznice i odvaja zahtjev za promjenu od stvarnog otkazivanja.",
@@ -73,8 +73,8 @@ const platformPages = {
         { title: "Chauffeur by the hour", text: "Reserve a vehicle and professional driver for meetings, sightseeing, shopping, dinner or a day with plans that change." },
         { title: "Groups and events", text: "From family arrivals to weddings, conferences and yacht programmes, we coordinate capacity, luggage and pickup order." },
         { title: "Airport arrival", text: "Add a flight number, choose a welcome option and start your holiday or business trip with a clear meeting point." },
-        { title: "Airport concierge", text: "For more complex arrivals, we can coordinate a partner for assistance, porter support or priority passage. Availability is always checked individually.", badge: "Pilot" },
-        { title: "Aurora Now", text: "For a fast ride we check actual driver-device availability. While the fleet expands, the experience remains clearly labelled as a pilot.", badge: "Pilot" },
+        { title: "Airport concierge", text: "For more complex arrivals, we can coordinate a partner for assistance, porter support or priority passage. Availability is always checked individually.", badge: "Beta" },
+        { title: "Aurora Now", text: "For a fast ride we check actual driver-device availability. While the fleet expands, the experience remains clearly labelled as beta.", badge: "Beta" },
         { title: "Business transfers", text: "One contact for hotels, villas, agencies, events and companies that want a clear booking and ride-record system." }
       ]
     },
@@ -84,7 +84,7 @@ const platformPages = {
         { title: "One operational contact", text: "For individual arrivals, larger groups, flight changes and special requirements." },
         { title: "Schedules that follow your programme", text: "Arrival, check-in, marina, restaurant, meeting or onward destination are coordinated as one journey." },
         { title: "A private ride link", text: "After confirmation, the guest receives a secure link for ride status and assigned-driver tracking." },
-        { title: "A staged B2B programme", text: "Invoices, approval rules and agency access are introduced in stages, with a clear test phase before production.", badge: "Pilot" }
+        { title: "A staged B2B programme", text: "Invoices, approval rules and agency access are introduced in stages, with a clear test phase before production.", badge: "Beta" }
       ],
       packages: [
         { title: "Accommodation and villas", text: "Airport arrivals, restaurant transfers, marina movements and day plans for guests who expect discreet service." },
@@ -100,7 +100,7 @@ const platformPages = {
         { title: "Assisted arrival", text: "On request, we check partner availability for a welcome, luggage assistance or escort to the vehicle.", badge: "Partner-led" },
         { title: "VIP airport request", text: "For private terminals, lounges and priority protocols, we first check local rules, pricing and partner confirmation.", badge: "On request" }
       ],
-      includedTitle: "What to send us", included: ["Flight number and arrival date", "Passenger count, children and luggage", "Destination and preferred pickup time", "Special needs, assistance or language", "A contact person who can confirm details"], note: "We do not present pilot or partner-led services as guaranteed. We first check actual availability and then send confirmation.", cta: "Request an arrival plan"
+      includedTitle: "What to send us", included: ["Flight number and arrival date", "Passenger count, children and luggage", "Destination and preferred pickup time", "Special needs, assistance or language", "A contact person who can confirm details"], note: "We do not present beta or partner-led services as guaranteed. We first check actual availability and then send confirmation.", cta: "Request an arrival plan"
     },
     help: {
       tag: "Safety and help", title: "Clear support before, during and after your ride", intro: "A private transfer should have a simple plan and a person you can reach. Aurora therefore records operational changes, shows ride status through a private link and separates a change request from an actual cancellation.",
@@ -125,8 +125,8 @@ const platformPages = {
         { title: "Fahrer auf Stundenbasis", text: "Reservieren Sie Fahrzeug und professionellen Fahrer für Termine, Besichtigungen, Einkäufe, Abendessen oder einen Tag mit wechselnden Plänen." },
         { title: "Gruppen und Veranstaltungen", text: "Von Familienankünften bis zu Hochzeiten, Konferenzen und Yachtprogrammen koordinieren wir Kapazität, Gepäck und Abholreihenfolge." },
         { title: "Ankunft am Flughafen", text: "Fügen Sie eine Flugnummer hinzu, wählen Sie eine Empfangsoption und beginnen Sie Ihre Reise mit einem klaren Treffpunkt." },
-        { title: "Airport Concierge", text: "Für komplexere Ankünfte können wir Partner für Assistenz, Gepäckhilfe oder Priority Passage koordinieren. Die Verfügbarkeit wird immer einzeln geprüft.", badge: "Pilot" },
-        { title: "Aurora Now", text: "Für eine schnelle Fahrt prüfen wir die tatsächliche Verfügbarkeit von Fahrergeräten. Während die Flotte wächst, bleibt dies klar als Pilot gekennzeichnet.", badge: "Pilot" },
+        { title: "Airport Concierge", text: "Für komplexere Ankünfte können wir Partner für Assistenz, Gepäckhilfe oder Priority Passage koordinieren. Die Verfügbarkeit wird immer einzeln geprüft.", badge: "Beta" },
+        { title: "Aurora Now", text: "Für eine schnelle Fahrt prüfen wir die tatsächliche Verfügbarkeit von Fahrergeräten. Während die Flotte wächst, bleibt dies klar als Beta gekennzeichnet.", badge: "Beta" },
         { title: "Geschäftstransfers", text: "Ein Ansprechpartner für Hotels, Villen, Agenturen, Events und Unternehmen mit klarer Bestellung und Fahrtdokumentation." }
       ]
     },
@@ -136,7 +136,7 @@ const platformPages = {
         { title: "Ein operativer Kontakt", text: "Für einzelne Ankünfte, größere Gruppen, Flugänderungen und besondere Anforderungen." },
         { title: "Abläufe nach Ihrem Programm", text: "Ankunft, Check-in, Marina, Restaurant, Termin oder Weiterreise werden als eine Reise koordiniert." },
         { title: "Privater Link zur Fahrt", text: "Nach der Bestätigung erhält der Gast einen sicheren Link für Fahrtstatus und Fahrer-Tracking." },
-        { title: "B2B-Programm in Stufen", text: "Rechnungen, Freigaberegeln und Agenturzugang werden schrittweise mit klarer Testphase vor der Produktion eingeführt.", badge: "Pilot" }
+        { title: "B2B-Programm in Stufen", text: "Rechnungen, Freigaberegeln und Agenturzugang werden schrittweise mit klarer Testphase vor der Produktion eingeführt.", badge: "Beta" }
       ],
       packages: [
         { title: "Unterkünfte und Villen", text: "Flughafenankünfte, Restauranttransfers, Marinafahrten und Tagespläne für Gäste mit Anspruch auf diskreten Service." },
@@ -152,7 +152,7 @@ const platformPages = {
         { title: "Begleitete Ankunft", text: "Auf Anfrage prüfen wir Partner für Empfang, Gepäckhilfe oder Begleitung zum Fahrzeug.", badge: "Partnergeführt" },
         { title: "VIP-Flughafenanfrage", text: "Für private Terminals, Lounges und Priority-Protokolle prüfen wir zuerst lokale Regeln, Preis und Partnerbestätigung.", badge: "Auf Anfrage" }
       ],
-      includedTitle: "Was Sie uns senden sollten", included: ["Flugnummer und Ankunftsdatum", "Fahrgastzahl, Kinder und Gepäck", "Ziel und gewünschte Abholzeit", "Besondere Bedürfnisse, Assistenz oder Sprache", "Kontaktperson für die Bestätigung"], note: "Pilot- oder Partnerleistungen werden nicht als garantiert dargestellt. Wir prüfen zuerst die tatsächliche Verfügbarkeit und senden dann die Bestätigung.", cta: "Ankunftsplan anfragen"
+      includedTitle: "Was Sie uns senden sollten", included: ["Flugnummer und Ankunftsdatum", "Fahrgastzahl, Kinder und Gepäck", "Ziel und gewünschte Abholzeit", "Besondere Bedürfnisse, Assistenz oder Sprache", "Kontaktperson für die Bestätigung"], note: "Beta- oder Partnerleistungen werden nicht als garantiert dargestellt. Wir prüfen zuerst die tatsächliche Verfügbarkeit und senden dann die Bestätigung.", cta: "Ankunftsplan anfragen"
     },
     help: {
       tag: "Sicherheit und Hilfe", title: "Klare Unterstützung vor, während und nach Ihrer Fahrt", intro: "Ein Privattransfer sollte einen einfachen Plan und einen erreichbaren Ansprechpartner haben. Aurora protokolliert daher operative Änderungen, zeigt den Fahrtstatus über einen privaten Link und trennt Änderungswunsch und tatsächliche Stornierung.",
@@ -177,8 +177,8 @@ const platformPages = {
         { title: "Chauffeur à l'heure", text: "Réservez un véhicule et un chauffeur professionnel pour des rendez-vous, visites, achats, dîner ou une journée dont le programme évolue." },
         { title: "Groupes et événements", text: "Des arrivées familiales aux mariages, conférences et programmes de yachting, nous coordonnons capacité, bagages et ordre des prises en charge." },
         { title: "Arrivée à l'aéroport", text: "Ajoutez un numéro de vol, choisissez une option d'accueil et commencez votre voyage avec un point de rencontre clair." },
-        { title: "Concierge aéroport", text: "Pour les arrivées plus complexes, nous pouvons coordonner un partenaire pour l'assistance, les bagages ou un passage prioritaire. La disponibilité est toujours vérifiée individuellement.", badge: "Pilote" },
-        { title: "Aurora Now", text: "Pour une course rapide, nous vérifions la disponibilité réelle des appareils chauffeur. Pendant que la flotte se développe, l'expérience reste clairement signalée comme pilote.", badge: "Pilote" },
+        { title: "Concierge aéroport", text: "Pour les arrivées plus complexes, nous pouvons coordonner un partenaire pour l'assistance, les bagages ou un passage prioritaire. La disponibilité est toujours vérifiée individuellement.", badge: "Beta" },
+        { title: "Aurora Now", text: "Pour une course rapide, nous vérifions la disponibilité réelle des appareils chauffeur. Pendant que la flotte se développe, l'expérience reste clairement signalée comme bêta.", badge: "Beta" },
         { title: "Transferts professionnels", text: "Un interlocuteur pour hôtels, villas, agences, événements et entreprises qui souhaitent une commande et un historique de trajets clairs." }
       ]
     },
@@ -188,7 +188,7 @@ const platformPages = {
         { title: "Un contact opérationnel", text: "Pour les arrivées individuelles, les groupes, les changements de vol et les demandes spéciales." },
         { title: "Des horaires qui suivent votre programme", text: "Arrivée, check-in, marina, restaurant, rendez-vous ou destination suivante sont coordonnés comme un seul voyage." },
         { title: "Un lien privé de suivi", text: "Après confirmation, le client reçoit un lien sécurisé pour le statut du trajet et le suivi du chauffeur." },
-        { title: "Un programme B2B progressif", text: "Facturation, règles d'approbation et accès agence sont introduits progressivement, avec une phase de test claire avant la production.", badge: "Pilote" }
+        { title: "Un programme B2B progressif", text: "Facturation, règles d'approbation et accès agence sont introduits progressivement, avec une phase de test claire avant la production.", badge: "Beta" }
       ],
       packages: [
         { title: "Hébergement et villas", text: "Arrivées aéroport, trajets restaurant, marinas et programmes de journée pour des clients qui attendent un service discret." },
@@ -204,7 +204,7 @@ const platformPages = {
         { title: "Arrivée accompagnée", text: "Sur demande, nous vérifions la disponibilité d'un partenaire pour l'accueil, l'aide aux bagages ou l'accompagnement vers le véhicule.", badge: "Via partenaire" },
         { title: "Demande VIP aéroport", text: "Pour les terminaux privés, salons et protocoles prioritaires, nous vérifions d'abord règles locales, prix et confirmation du partenaire.", badge: "Sur demande" }
       ],
-      includedTitle: "Ce qu'il faut nous envoyer", included: ["Numéro de vol et date d'arrivée", "Nombre de passagers, enfants et bagages", "Destination et heure de prise en charge souhaitée", "Besoins particuliers, assistance ou langue", "Une personne de contact pouvant confirmer les détails"], note: "Nous ne présentons pas les services pilotes ou partenaires comme garantis. Nous vérifions d'abord la disponibilité réelle puis envoyons la confirmation.", cta: "Demander un plan d'arrivée"
+      includedTitle: "Ce qu'il faut nous envoyer", included: ["Numéro de vol et date d'arrivée", "Nombre de passagers, enfants et bagages", "Destination et heure de prise en charge souhaitée", "Besoins particuliers, assistance ou langue", "Une personne de contact pouvant confirmer les détails"], note: "Nous vérifions la disponibilité des services en bêta et des services de nos partenaires avant d'envoyer la confirmation.", cta: "Demander un plan d'arrivée"
     },
     help: {
       tag: "Sécurité et aide", title: "Une assistance claire avant, pendant et après votre trajet", intro: "Un transfert privé doit avoir un plan simple et une personne joignable. Aurora enregistre donc les changements opérationnels, affiche le statut via un lien privé et distingue une demande de modification d'une annulation réelle.",

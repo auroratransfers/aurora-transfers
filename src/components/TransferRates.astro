@@ -43,14 +43,21 @@ const bookingLink = (pickup: string, destination: string, vehicleClass?: string)
     <div>
       <h3 id="zagreb-rates-title">{copy.zagreb}</h3>
       <p>{copy.zagrebNote.replace("{discount}", euro(rates.zagrebSkodaDiscount, lang))}</p>
-      <table aria-labelledby="zagreb-rates-title">
-        <thead><tr><th scope="col">{copy.route}</th><th scope="col">{rates.vehicles.van.name}</th></tr></thead>
-        <tbody>{rates.zagreb.map((row) => <tr>
-          <th scope="row"><a href={bookingLink("Zagreb", row.name, "van")}>{row.id === "trieste" || row.id === "plitvice" ? placeNames[row.id] : row.name}</a></th>
-          <td>{euro(row.van, lang)}</td>
-        </tr>)}</tbody>
+      <table class="zagreb-rates" aria-labelledby="zagreb-rates-title">
+        <thead><tr><th scope="col">{copy.route}</th><th scope="col">{rates.vehicles.van.name}</th><th scope="col" aria-label={nav.book}></th></tr></thead>
+        <tbody>{rates.zagreb.map((row) => {
+          const destination = row.id === "trieste" || row.id === "plitvice" ? placeNames[row.id] : row.name;
+          return <tr>
+            <th scope="row">{destination}</th>
+            <td>{euro(row.van, lang)}</td>
+            <td class="zagreb-rate-action">
+              <a class="zagreb-rate-book" href={bookingLink("Zagreb", row.name, "van")} aria-label={`${nav.book}: Zagreb → ${destination}`}>
+                {nav.book}<ArrowRight size={14} />
+              </a>
+            </td>
+          </tr>;
+        })}</tbody>
       </table>
-      <a class="pill-button outline" href={`/${lang}/book/?pickup=Zagreb&vehicleClass=van#booking-form`}>{nav.book}<ArrowRight size={16} /></a>
     </div>
   </div>
 </section>
@@ -66,8 +73,13 @@ const bookingLink = (pickup: string, destination: string, vehicleClass?: string)
   thead th { background: var(--purple-light); color: var(--purple-dark); }
   th:first-child { text-align: left; }
   tbody th { font-weight: 500; }
-  tbody th a { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
   td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .zagreb-rates tbody tr { position: relative; }
+  .zagreb-rates tbody tr:hover, .zagreb-rates tbody tr:focus-within { background: var(--purple-light); }
+  .zagreb-rate-action { width: 1%; }
+  .zagreb-rate-book { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding-inline: 8px; border: 1px solid var(--purple); border-radius: var(--radius-inner); color: var(--purple-dark); background: var(--white); font-size: .75rem; font-weight: 700; }
+  .zagreb-rate-book::after { content: ""; position: absolute; inset: 0; }
+  .zagreb-rate-book:focus-visible::after { outline: 2px solid var(--purple); outline-offset: -2px; }
   .rate-month { text-transform: capitalize; }
   th small { margin-inline-start: 4px; color: var(--muted); white-space: nowrap; }
   .pill-button { width: fit-content; }
