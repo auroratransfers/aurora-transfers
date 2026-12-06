@@ -1,6 +1,6 @@
 ---
 import { ArrowRight, Check, MapPin } from "@lucide/astro";
-import { getRouteCopy, type AuroraRoute } from "../data/routes";
+import { getRouteCopy, getRoutePrice, type AuroraRoute } from "../data/routes";
 import type { Lang } from "../data/site";
 
 interface Props { lang: Lang; route: AuroraRoute; }
@@ -14,7 +14,7 @@ const bookingParams = new URLSearchParams({ pickup: route.from, destination: rou
   <h1>{content.routeTitle(route)}</h1>
   <p class="page-intro">{content.intro(route)}</p>
   <div class="route-detail-facts">
-    {route.comingSoon ? <article class="route-detail-status"><span>{content.status}</span><strong>{content.comingSoon}</strong></article> : <article><span>{content.facts[0]}</span><strong>{route.fromPrice}</strong></article>}
+    {route.comingSoon ? <article class="route-detail-status"><span>{content.status}</span><strong>{content.comingSoon}</strong></article> : <article><span>{content.facts[0]}</span><strong>{getRoutePrice(route, lang)}</strong></article>}
     <article><span>{content.facts[1]}</span><strong>{route.duration}</strong></article>
     <article><span>{content.facts[2]}</span><strong>{route.distanceKm} km</strong></article>
   </div>

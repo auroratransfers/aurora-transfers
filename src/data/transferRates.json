@@ -1,0 +1,30 @@
+{
+  "vehicles": {
+    "comfort": { "name": "Škoda 4+1", "capacity": 4 },
+    "van": { "name": "Mercedes 7+1", "capacity": 7 }
+  },
+  "dubrovnik": [
+    { "month": 3, "comfort": 30, "van": 60 },
+    { "month": 4, "comfort": 40, "van": 60 },
+    { "month": 5, "throughDay": 15, "comfort": 40, "van": 60 },
+    { "month": 5, "throughDay": 31, "comfort": 40, "van": 70 },
+    { "month": 6, "comfort": 40, "van": 80 },
+    { "month": 7, "comfort": 45, "van": 90 },
+    { "month": 8, "comfort": 45, "van": 90 },
+    { "month": 9, "comfort": 40, "van": 90 },
+    { "month": 10, "comfort": 40, "van": 80 },
+    { "month": 11, "comfort": 30, "van": 60 },
+    { "month": 12, "comfort": 30, "van": 60 }
+  ],
+  "zagrebSkodaDiscount": 50,
+  "zagreb": [
+    { "id": "ljubljana", "name": "Ljubljana", "van": 350 },
+    { "id": "maribor", "name": "Maribor", "van": 280 },
+    { "id": "kranj", "name": "Kranj", "van": 400 },
+    { "id": "trieste", "name": "Trieste", "van": 500 },
+    { "id": "graz", "name": "Graz", "van": 410 },
+    { "id": "sarajevo", "name": "Sarajevo", "van": 800 },
+    { "id": "plitvice", "name": "Plitvice Lakes National Park", "van": 310 },
+    { "id": "bled", "name": "Bled", "van": 440 }
+  ]
+}

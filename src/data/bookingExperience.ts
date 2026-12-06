@@ -1,10 +1,8 @@
 import type { Lang } from "./site";
 
 export type ServiceKind = "private-transfer" | "airport-arrival" | "hourly-chauffeur" | "group-transfer" | "airport-concierge" | "aurora-now";
-export type VehicleClass = "comfort" | "business" | "van" | "executive";
 
 type ServiceOption = { value: ServiceKind; title: string; text: string };
-type VehicleOption = { value: VehicleClass; title: string; text: string; passengers: string; luggage: string; from: string };
 type AddonOption = { value: string; title: string; text: string; price: string; included?: boolean };
 
 type BookingExperience = {
@@ -12,23 +10,11 @@ type BookingExperience = {
   serviceHint: string;
   serviceScrollPrevious: string;
   serviceScrollNext: string;
-  vehicleLabel: string;
-  vehicleHint: string;
   addonLabel: string;
   addonHint: string;
   hoursLabel: string;
   hoursHint: string;
   hoursSuffix: string;
-  estimateLabel: string;
-  estimateEmpty: string;
-  estimateAction: string;
-  estimateLoading: string;
-  estimateFrom: string;
-  estimateReady: string;
-  estimateNote: string;
-  estimateRoute: string;
-  estimateTime: string;
-  estimateIncludes: string;
   flightLabel: string;
   flightHint: string;
   flightCheck: string;
@@ -54,7 +40,6 @@ type BookingExperience = {
   manageText: string;
   manageAction: string;
   services: readonly ServiceOption[];
-  vehicles: readonly VehicleOption[];
   addons: readonly AddonOption[];
 };
 
@@ -64,23 +49,11 @@ const bookingExperience = {
     serviceHint: "Odaberite način na koji želite putovati.",
     serviceScrollPrevious: "Prikaži prethodne usluge",
     serviceScrollNext: "Prikaži sljedeće usluge",
-    vehicleLabel: "Odaberite klasu vozila",
-    vehicleHint: "Ovo su testne klase i početne cijene. Potvrđujemo stvarno vozilo prije vožnje.",
     addonLabel: "Detalji za mirniji dolazak",
     addonHint: "Dodajte ono što je važno za vašu grupu.",
     hoursLabel: "Trajanje usluge",
     hoursHint: "Za vožnje po satu odaberite koliko vremena želite rezervirati.",
     hoursSuffix: "sata",
-    estimateLabel: "Procijenjena cijena",
-    estimateEmpty: "Unesite polazište i odredište za testnu procjenu.",
-    estimateAction: "Izračunaj procjenu",
-    estimateLoading: "Računamo procjenu...",
-    estimateFrom: "od",
-    estimateReady: "Testna procjena je spremna",
-    estimateNote: "Ovo je testni prikaz cijene. Stvarnu dostupnost, rutu i konačnu cijenu Aurora potvrđuje prije bilo kakve naplate.",
-    estimateRoute: "Procijenjena ruta",
-    estimateTime: "Procijenjeno trajanje",
-    estimateIncludes: "Uključeni odabrani dodaci",
     flightLabel: "Praćenje leta",
     flightHint: "Dodajte IATA ili ICAO broj leta i provjerit ćemo najnoviji status dolaska.",
     flightCheck: "Provjeri let",
@@ -113,12 +86,6 @@ const bookingExperience = {
       { value: "airport-concierge", title: "Airport concierge", text: "Koordiniran dolazak, doček i dodatna pomoć preko odabranih partnera." },
       { value: "aurora-now", title: "Aurora Now", text: "Brza gradska vožnja s vozilom koje je dostupno u blizini." }
     ],
-    vehicles: [
-      { value: "comfort", title: "Comfort", text: "Za parove i laganu prtljagu.", passengers: "do 3 putnika", luggage: "2 kovčega", from: "35 EUR" },
-      { value: "business", title: "Business", text: "Diskretan, udoban izbor za poslovne i privatne vožnje.", passengers: "do 3 putnika", luggage: "3 kovčega", from: "52 EUR" },
-      { value: "van", title: "Premium van", text: "Više prostora za obitelj, prijatelje i prtljagu.", passengers: "do 7 putnika", luggage: "7 kovčega", from: "78 EUR" },
-      { value: "executive", title: "Executive", text: "Povišen komfor za posebne dolaske i duže rute.", passengers: "do 3 putnika", luggage: "3 kovčega", from: "115 EUR" }
-    ],
     addons: [
       { value: "flight-monitoring", title: "Praćenje leta", text: "Pratimo izmjene dolaska nakon potvrde.", price: "Uključeno", included: true },
       { value: "meet-greet", title: "Doček s natpisom", text: "Vozač vas čeka na dogovorenom mjestu.", price: "+15 EUR" },
@@ -133,23 +100,11 @@ const bookingExperience = {
     serviceHint: "Choose the way you would like to travel.",
     serviceScrollPrevious: "Show previous services",
     serviceScrollNext: "Show more services",
-    vehicleLabel: "Choose a vehicle class",
-    vehicleHint: "These are test classes and starting prices. We confirm the actual vehicle before your ride.",
     addonLabel: "Details for an easier arrival",
     addonHint: "Add what matters for your party.",
     hoursLabel: "Service duration",
     hoursHint: "For by-the-hour rides, choose how long you would like to reserve your driver and vehicle.",
     hoursSuffix: "hours",
-    estimateLabel: "Estimated price",
-    estimateEmpty: "Enter a pickup point and destination to see a test estimate.",
-    estimateAction: "Get an estimate",
-    estimateLoading: "Calculating estimate...",
-    estimateFrom: "from",
-    estimateReady: "Test estimate ready",
-    estimateNote: "This is a test price preview. Aurora confirms real availability, route and final price before any payment is taken.",
-    estimateRoute: "Estimated route",
-    estimateTime: "Estimated duration",
-    estimateIncludes: "Selected extras included",
     flightLabel: "Flight tracking",
     flightHint: "Add an IATA or ICAO flight number and we will check the latest arrival status.",
     flightCheck: "Check flight",
@@ -182,12 +137,6 @@ const bookingExperience = {
       { value: "airport-concierge", title: "Airport concierge", text: "Arrival coordination, meet and greet and tailored help through selected partners." },
       { value: "aurora-now", title: "Aurora Now", text: "Quick city travel with a nearby available vehicle when time matters." }
     ],
-    vehicles: [
-      { value: "comfort", title: "Comfort", text: "For couples and lighter luggage.", passengers: "up to 3 passengers", luggage: "2 suitcases", from: "35 EUR" },
-      { value: "business", title: "Business", text: "A discreet, comfortable choice for work and leisure.", passengers: "up to 3 passengers", luggage: "3 suitcases", from: "52 EUR" },
-      { value: "van", title: "Premium van", text: "More room for families, friends and luggage.", passengers: "up to 7 passengers", luggage: "7 suitcases", from: "78 EUR" },
-      { value: "executive", title: "Executive", text: "Elevated comfort for important arrivals and longer routes.", passengers: "up to 3 passengers", luggage: "3 suitcases", from: "115 EUR" }
-    ],
     addons: [
       { value: "flight-monitoring", title: "Flight monitoring", text: "We monitor arrival changes after confirmation.", price: "Included", included: true },
       { value: "meet-greet", title: "Meet and greet sign", text: "Your driver waits at the agreed point.", price: "+15 EUR" },
@@ -202,23 +151,11 @@ const bookingExperience = {
     serviceHint: "Wählen Sie, wie Sie reisen möchten.",
     serviceScrollPrevious: "Vorherige Services anzeigen",
     serviceScrollNext: "Weitere Services anzeigen",
-    vehicleLabel: "Fahrzeugklasse wählen",
-    vehicleHint: "Dies sind Testklassen und Einstiegspreise. Das konkrete Fahrzeug bestätigen wir vor der Fahrt.",
     addonLabel: "Details für eine entspannte Ankunft",
     addonHint: "Ergänzen Sie, was für Ihre Gruppe wichtig ist.",
     hoursLabel: "Dauer der Leistung",
     hoursHint: "Für Stundenfahrten wählen Sie, wie lange Fahrer und Fahrzeug für Sie reserviert werden sollen.",
     hoursSuffix: "Stunden",
-    estimateLabel: "Preisprognose",
-    estimateEmpty: "Geben Sie Abholort und Ziel ein, um eine Testprognose zu sehen.",
-    estimateAction: "Prognose berechnen",
-    estimateLoading: "Prognose wird berechnet...",
-    estimateFrom: "ab",
-    estimateReady: "Testprognose bereit",
-    estimateNote: "Dies ist eine Testansicht des Preises. Aurora bestätigt tatsächliche Verfügbarkeit, Route und Endpreis vor jeder Zahlung.",
-    estimateRoute: "Geschätzte Route",
-    estimateTime: "Geschätzte Dauer",
-    estimateIncludes: "Gewählte Extras enthalten",
     flightLabel: "Flug verfolgen",
     flightHint: "Fügen Sie eine IATA- oder ICAO-Flugnummer hinzu, damit wir den aktuellen Ankunftsstatus prüfen können.",
     flightCheck: "Flug prüfen",
@@ -251,12 +188,6 @@ const bookingExperience = {
       { value: "airport-concierge", title: "Airport Concierge", text: "Ankunftskoordination, Empfang und maßgeschneiderte Hilfe über ausgewählte Partner." },
       { value: "aurora-now", title: "Aurora Now", text: "Schnelle Stadtfahrt mit einem verfügbaren Fahrzeug in Ihrer Nähe." }
     ],
-    vehicles: [
-      { value: "comfort", title: "Comfort", text: "Für Paare und leichteres Gepäck.", passengers: "bis 3 Fahrgäste", luggage: "2 Koffer", from: "35 EUR" },
-      { value: "business", title: "Business", text: "Diskreter Komfort für Arbeit und Freizeit.", passengers: "bis 3 Fahrgäste", luggage: "3 Koffer", from: "52 EUR" },
-      { value: "van", title: "Premium-Van", text: "Mehr Platz für Familie, Freunde und Gepäck.", passengers: "bis 7 Fahrgäste", luggage: "7 Koffer", from: "78 EUR" },
-      { value: "executive", title: "Executive", text: "Erhöhter Komfort für besondere Ankünfte und längere Routen.", passengers: "bis 3 Fahrgäste", luggage: "3 Koffer", from: "115 EUR" }
-    ],
     addons: [
       { value: "flight-monitoring", title: "Flugüberwachung", text: "Wir beobachten Ankunftsänderungen nach Bestätigung.", price: "Inklusive", included: true },
       { value: "meet-greet", title: "Empfangsschild", text: "Ihr Fahrer wartet am vereinbarten Treffpunkt.", price: "+15 EUR" },
@@ -271,23 +202,11 @@ const bookingExperience = {
     serviceHint: "Choisissez la façon dont vous souhaitez voyager.",
     serviceScrollPrevious: "Afficher les services précédents",
     serviceScrollNext: "Afficher plus de services",
-    vehicleLabel: "Choisissez une catégorie de véhicule",
-    vehicleHint: "Il s'agit de catégories et de prix de départ de démonstration. Nous confirmons le véhicule réel avant le trajet.",
     addonLabel: "Les détails d'une arrivée plus simple",
     addonHint: "Ajoutez ce qui compte pour votre groupe.",
     hoursLabel: "Durée du service",
     hoursHint: "Pour un chauffeur à l'heure, choisissez la durée de réservation du véhicule et du chauffeur.",
     hoursSuffix: "heures",
-    estimateLabel: "Estimation du prix",
-    estimateEmpty: "Saisissez un lieu de départ et une destination pour voir une estimation de démonstration.",
-    estimateAction: "Obtenir une estimation",
-    estimateLoading: "Calcul de l'estimation...",
-    estimateFrom: "à partir de",
-    estimateReady: "Estimation de démonstration prête",
-    estimateNote: "Il s'agit d'un aperçu tarifaire de démonstration. Aurora confirme la disponibilité réelle, l'itinéraire et le prix final avant tout paiement.",
-    estimateRoute: "Itinéraire estimé",
-    estimateTime: "Durée estimée",
-    estimateIncludes: "Options sélectionnées incluses",
     flightLabel: "Suivi du vol",
     flightHint: "Ajoutez un numéro de vol IATA ou ICAO et nous vérifierons le dernier statut d'arrivée.",
     flightCheck: "Vérifier le vol",
@@ -319,12 +238,6 @@ const bookingExperience = {
       { value: "group-transfer", title: "Transfert de groupe", text: "Trajets coordonnés pour familles, événements, croisiéristes et bagages volumineux." },
       { value: "airport-concierge", title: "Concierge aéroport", text: "Coordination de l'arrivée, accueil et assistance sur mesure via des partenaires sélectionnés." },
       { value: "aurora-now", title: "Aurora Now", text: "Trajet urbain rapide avec un véhicule disponible près de vous." }
-    ],
-    vehicles: [
-      { value: "comfort", title: "Comfort", text: "Pour les couples et les bagages légers.", passengers: "jusqu'à 3 passagers", luggage: "2 valises", from: "35 EUR" },
-      { value: "business", title: "Business", text: "Un choix discret et confortable pour le travail comme les loisirs.", passengers: "jusqu'à 3 passagers", luggage: "3 valises", from: "52 EUR" },
-      { value: "van", title: "Van premium", text: "Plus d'espace pour les familles, les amis et les bagages.", passengers: "jusqu'à 7 passagers", luggage: "7 valises", from: "78 EUR" },
-      { value: "executive", title: "Executive", text: "Un confort supérieur pour les arrivées importantes et les longues routes.", passengers: "jusqu'à 3 passagers", luggage: "3 valises", from: "115 EUR" }
     ],
     addons: [
       { value: "flight-monitoring", title: "Suivi du vol", text: "Nous suivons les changements d'arrivée après confirmation.", price: "Inclus", included: true },

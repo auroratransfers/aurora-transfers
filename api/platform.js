@@ -3,6 +3,8 @@ const { databaseConfigured, withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
 const { lookupFlight } = require("../lib/flight-status.cjs");
 const { calculateQuote, coordinate } = require("../lib/quote-engine.cjs");
+const { calculateTransferRate } = require("../lib/transfer-rates.cjs");
+const { vehicles: bookableVehicles } = require("../src/data/transferRates.json");
 const { haversineMeters } = require("../lib/rides.cjs");
 const { clean } = require("../lib/security.cjs");
 
@@ -16,9 +18,11 @@ function publicVehicle(row, pickupLat, pickupLng) {
   const distanceMeters = haversineMeters(pickupLat, pickupLng, row.latitude, row.longitude);
   const distanceKm = distanceMeters == null ? null : Math.round(distanceMeters / 100) / 10;
   const etaMinutes = distanceKm == null ? null : Math.max(3, Math.min(30, Math.round(distanceKm * 2.4 + 2)));
+  const vehicleClass = row.passenger_capacity === bookableVehicles.van.capacity ? "van" : "comfort";
   return {
     id: row.id,
-    label: row.passenger_capacity >= 6 ? "Premium van" : "Aurora vehicle",
+    label: bookableVehicles[vehicleClass].name,
+    vehicleClass,
     passengerCapacity: row.passenger_capacity,
     latitude: Math.round(Number(row.latitude) * 1000) / 1000,
     longitude: Math.round(Number(row.longitude) * 1000) / 1000,
@@ -45,6 +49,8 @@ async function availability(req, res, url) {
       order by recorded_at desc limit 1
     ) p on true
     where v.status='available'
+      and ((lower(trim(v.make)) in ('mercedes', 'mercedes-benz') and v.passenger_capacity=${bookableVehicles.van.capacity})
+        or (lower(trim(v.make)) in ('skoda', 'škoda') and v.passenger_capacity=${bookableVehicles.comfort.capacity}))
       and not exists(
         select 1 from rides r
         where r.vehicle_id=v.id and r.status in ('assigned','en_route','arrived','in_progress','emergency')
@@ -125,13 +131,14 @@ module.exports = async (req, res) => {
   try {
     const url = requestUrl(req);
     const action = url.searchParams.get("action");
-    if (action === "quote") {
+    if (action === "quote" || action === "transfer-rate") {
       if (!method(req, res, ["POST"])) return;
       const payload = body(req);
       if (!String(payload.pickup || "").trim() || !String(payload.destination || "").trim()) {
         throw Object.assign(new Error("Pickup and destination are required"), { status: 400 });
       }
-      return res.status(200).json({ ok: true, quote: calculateQuote(payload) });
+      const quote = action === "transfer-rate" ? calculateTransferRate(payload) : calculateQuote(payload);
+      return res.status(200).json({ ok: true, quote });
     }
     if (action === "flight-status") {
       if (!method(req, res, ["GET"])) return;

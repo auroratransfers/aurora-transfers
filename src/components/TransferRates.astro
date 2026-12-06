@@ -1,0 +1,75 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import rates from "../data/transferRates.json";
+import { euro, transferCopy } from "../data/transferCopy";
+import { getContent, type Lang } from "../data/site";
+
+const { lang } = Astro.props as { lang: Lang };
+const copy = transferCopy[lang];
+const { nav } = getContent(lang);
+const monthName = new Intl.DateTimeFormat(lang, { month: "long", timeZone: "UTC" });
+const placeNames = {
+  hr: { trieste: "Trst", plitvice: "Plitvička jezera" },
+  en: { trieste: "Trieste", plitvice: "Plitvice Lakes" },
+  de: { trieste: "Triest", plitvice: "Plitvicer Seen" },
+  fr: { trieste: "Trieste", plitvice: "Lacs de Plitvice" },
+}[lang];
+const bookingLink = (pickup: string, destination: string, vehicleClass?: string) => {
+  const params = new URLSearchParams({ pickup, destination });
+  if (vehicleClass) params.set("vehicleClass", vehicleClass);
+  return `/${lang}/book/?${params}#booking-form`;
+};
+---
+
+<section class="transfer-rates" id="transfer-prices" aria-labelledby="transfer-prices-title">
+  <header>
+    <h2 id="transfer-prices-title">{copy.title}</h2>
+    <p>{copy.perTrip}</p>
+  </header>
+  <div class="transfer-rates-grid">
+    <div>
+      <h3 id="dubrovnik-rates-title">{copy.dubrovnik}</h3>
+      <p>{copy.seasonal}</p>
+      <table aria-labelledby="dubrovnik-rates-title">
+        <thead><tr><th scope="col">{copy.period}</th><th scope="col">{rates.vehicles.comfort.name}</th><th scope="col">{rates.vehicles.van.name}</th></tr></thead>
+        <tbody>{rates.dubrovnik.map((row) => <tr>
+          <th scope="row"><span class="rate-month">{monthName.format(new Date(Date.UTC(2027, row.month - 1)))}</span>{row.throughDay && <small>{row.throughDay === 15 ? "1–15" : "16–31"}</small>}</th>
+          <td>{euro(row.comfort, lang)}</td>
+          <td>{euro(row.van, lang)}</td>
+        </tr>)}</tbody>
+      </table>
+      <a class="pill-button outline" href={bookingLink("Dubrovnik Airport (DBV)", "Dubrovnik")}>{nav.book}<ArrowRight size={16} /></a>
+    </div>
+    <div>
+      <h3 id="zagreb-rates-title">{copy.zagreb}</h3>
+      <p>{copy.zagrebNote.replace("{discount}", euro(rates.zagrebSkodaDiscount, lang))}</p>
+      <table aria-labelledby="zagreb-rates-title">
+        <thead><tr><th scope="col">{copy.route}</th><th scope="col">{rates.vehicles.van.name}</th></tr></thead>
+        <tbody>{rates.zagreb.map((row) => <tr>
+          <th scope="row"><a href={bookingLink("Zagreb", row.name, "van")}>{row.id === "trieste" || row.id === "plitvice" ? placeNames[row.id] : row.name}</a></th>
+          <td>{euro(row.van, lang)}</td>
+        </tr>)}</tbody>
+      </table>
+      <a class="pill-button outline" href={`/${lang}/book/?pickup=Zagreb&vehicleClass=van#booking-form`}>{nav.book}<ArrowRight size={16} /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .transfer-rates { display: grid; gap: 24px; margin-block: 38px; scroll-margin-top: 82px; }
+  h2, h3, p { margin: 0; }
+  p { color: var(--muted); }
+  .transfer-rates-grid { display: grid; gap: 32px; }
+  .transfer-rates-grid > div { display: grid; align-content: start; gap: 12px; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  thead th { background: var(--purple-light); color: var(--purple-dark); }
+  th:first-child { text-align: left; }
+  tbody th { font-weight: 500; }
+  tbody th a { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
+  td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rate-month { text-transform: capitalize; }
+  th small { margin-inline-start: 4px; color: var(--muted); white-space: nowrap; }
+  .pill-button { width: fit-content; }
+  @media (min-width: 760px) { .transfer-rates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

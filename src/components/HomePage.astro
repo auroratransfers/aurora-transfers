@@ -1,4 +1,5 @@
 ---
+import { transferCopy } from "../data/transferCopy";
 import { ArrowRight, CalendarCheck, Car, Check, Clock3, Compass, MapPin, Plane, Route, ShieldCheck, Ship, Sparkles } from "@lucide/astro";
 import TransferBookingForm from "./TransferBookingForm.astro";
 import { getContent, getInterfaceContent, type Lang } from "../data/site";
@@ -65,7 +66,7 @@ const pillarIcons = [Plane, Route, Ship, Compass];
 <section class="section-block section-rule">
   <div class="section-heading"><div><span class="section-marker kiwi-marker">{t.route.tag}</span><h2>{t.route.title}</h2></div><a class="text-link" href={`/${lang}/destinations/`}>{t.route.cta}<ArrowRight size={15} /></a></div>
   <div class="route-grid">
-    <article><span>01</span><div><h3>{ui.destinationCards[0][0]} · {lang === "hr" ? "Stari grad" : lang === "de" ? "Altstadt" : lang === "fr" ? "Vieille ville" : "Old Town"}</h3><p>{ui.routes[0]}</p></div><Plane size={22} /></article>
+    <article><span>01</span><div><h3>{ui.destinationCards[0][0]} · {lang === "hr" ? "Stari grad" : lang === "de" ? "Altstadt" : lang === "fr" ? "Vieille ville" : "Old Town"}</h3><p><a href={`/${lang}/services/#transfer-prices`}>{transferCopy[lang].title}</a></p></div><Plane size={22} /></article>
     <article><span>02</span><div><h3>Dubrovnik · Kotor</h3><p>{ui.routes[1]}</p></div><Route size={22} /></article>
     <article><span>03</span><div><h3>Dubrovnik · Mostar</h3><p>{ui.routes[2]}</p></div><Route size={22} /></article>
     <article><span>04</span><div><h3>Dubrovnik · Split</h3><p>{ui.routes[3]}</p></div><Car size={22} /></article>

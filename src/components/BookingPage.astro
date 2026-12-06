@@ -1,4 +1,6 @@
 ---
+import { vehicles } from "../data/transferRates.json";
+import { transferCopy } from "../data/transferCopy";
 import { Car, CarFront, Check, Clock3, LocateFixed, MapPin, Users, X } from "@lucide/astro";
 import TransferBookingForm from "./TransferBookingForm.astro";
 import { getContent, type Lang } from "../data/site";
@@ -33,7 +35,7 @@ const fastRide = {
   <h1>{t.title}</h1>
   <p class="page-intro">{t.intro}</p>
 
-  <section class="fast-ride-preview" data-fast-ride-preview data-searching={fastRide.searching} data-found={fastRide.found} data-nearby={fastRide.nearby} data-live-available={fastRide.liveAvailable} data-location-pending={fastRide.locationPending} data-location-error={fastRide.locationError} data-located={fastRide.located} data-selected={fastRide.selected}>
+  <section class="fast-ride-preview" data-fast-ride-preview data-searching={fastRide.searching} data-found={fastRide.found} data-nearby={fastRide.nearby} data-live-available={fastRide.liveAvailable} data-location-pending={fastRide.locationPending} data-location-error={fastRide.locationError} data-located={fastRide.located} data-selected={fastRide.selected} data-van-label={vehicles.van.name} data-skoda-label={vehicles.comfort.name} data-van-seats={transferCopy[lang].seats.replace("{capacity}", String(vehicles.van.capacity))} data-skoda-seats={transferCopy[lang].seats.replace("{capacity}", String(vehicles.comfort.capacity))}>
     <div class="fast-ride-heading">
       <div><span class="section-marker kiwi-marker">{fastRide.tag}</span><h2>{fastRide.title}</h2><p>{fastRide.text}</p></div>
       <span class="fast-ride-live"><i></i>{fastRide.nearby}</span>
@@ -66,7 +68,7 @@ const fastRide = {
   </section>
   <dialog class="fast-ride-vehicle-dialog" data-fast-ride-vehicle-dialog>
     <div class="fast-ride-dialog-image"><img data-fast-ride-vehicle-image data-fast-ride-vehicle-image-src="/media/fast-ride-van.png" alt={fastRide.vehiclePhotoAlt} loading="lazy" /><button class="fast-ride-dialog-close" type="button" data-fast-ride-close aria-label={fastRide.closeVehicle}><X size={19} /></button><span data-fast-ride-dialog-eta>4 min</span></div>
-    <div class="fast-ride-dialog-body"><span class="section-marker kiwi-marker">{fastRide.tag}</span><h3 data-fast-ride-dialog-name>{fastRide.nearest}</h3><p>{fastRide.vehicleClass}</p><div class="fast-ride-dialog-meta"><span><Users size={16} />{fastRide.vehicleCapacity}</span><span><MapPin size={16} /><b data-fast-ride-dialog-distance>{fastRide.distanceOne}</b></span><span><Clock3 size={16} />{fastRide.vehicleComfort}</span></div><button class="pill-button primary" type="button" data-fast-ride-choose><Check size={17} />{fastRide.chooseVehicle}</button></div>
+    <div class="fast-ride-dialog-body"><span class="section-marker kiwi-marker">{fastRide.tag}</span><h3 data-fast-ride-dialog-name>{fastRide.nearest}</h3><p data-fast-ride-dialog-model>{vehicles.van.name}</p><div class="fast-ride-dialog-meta"><span><Users size={16} /><b data-fast-ride-dialog-capacity>{fastRide.vehicleCapacity}</b></span><span><MapPin size={16} /><b data-fast-ride-dialog-distance>{fastRide.distanceOne}</b></span></div><button class="pill-button primary" type="button" data-fast-ride-choose><Check size={17} />{fastRide.chooseVehicle}</button></div>
   </dialog>
 
   <div class="booking-form-layout">
@@ -136,6 +138,8 @@ const fastRide = {
     const dialog = document.querySelector("[data-fast-ride-vehicle-dialog]");
     const dialogImage = dialog?.querySelector("[data-fast-ride-vehicle-image]");
     const dialogName = dialog?.querySelector("[data-fast-ride-dialog-name]");
+    const dialogModel = dialog?.querySelector("[data-fast-ride-dialog-model]");
+    const dialogCapacity = dialog?.querySelector("[data-fast-ride-dialog-capacity]");
     const dialogEta = dialog?.querySelector("[data-fast-ride-dialog-eta]");
     const dialogDistance = dialog?.querySelector("[data-fast-ride-dialog-distance]");
     const selection = preview.querySelector("[data-fast-ride-selection]");
@@ -168,10 +172,16 @@ const fastRide = {
       if (dialogName) dialogName.textContent = vehicle.getAttribute("data-fast-ride-vehicle-name") || "";
       if (dialogEta) dialogEta.textContent = vehicle.getAttribute("data-fast-ride-vehicle-eta") || "";
       if (dialogDistance) dialogDistance.textContent = vehicle.getAttribute("data-fast-ride-vehicle-distance") || "";
-      if (dialogImage instanceof HTMLImageElement) dialogImage.src = dialogImage.getAttribute("data-fast-ride-vehicle-image-src") || "";
+      const isSkoda = vehicle.getAttribute("data-fast-ride-vehicle-class") === "comfort";
+      if (dialogModel) dialogModel.textContent = (isSkoda ? preview.dataset.skodaLabel : preview.dataset.vanLabel) || "";
+      if (dialogCapacity) dialogCapacity.textContent = (isSkoda ? preview.dataset.skodaSeats : preview.dataset.vanSeats) || "";
+      if (dialogImage instanceof HTMLImageElement) {
+        dialogImage.hidden = isSkoda;
+        if (!isSkoda) dialogImage.src = dialogImage.getAttribute("data-fast-ride-vehicle-image-src") || "";
+      }
       if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
     };
-    const applyLiveAvailability = (vehicles: Array<{ label?: string; distanceKm?: number; etaMinutes?: number; latitude?: number; longitude?: number }>) => {
+    const applyLiveAvailability = (vehicles: Array<{ label?: string; vehicleClass?: string; distanceKm?: number; etaMinutes?: number; latitude?: number; longitude?: number }>) => {
       const options = [...preview.querySelectorAll<HTMLElement>("[data-fast-ride-vehicle]")];
       options.forEach((option, index) => {
         const vehicle = vehicles[index];
@@ -181,6 +191,7 @@ const fastRide = {
         const distance = Number.isFinite(vehicle.distanceKm) ? `${vehicle.distanceKm} km` : "";
         const etaText = Number.isFinite(vehicle.etaMinutes) ? `${vehicle.etaMinutes} min` : "";
         option.setAttribute("data-fast-ride-vehicle-name", vehicle.label || "Aurora vehicle");
+        option.setAttribute("data-fast-ride-vehicle-class", vehicle.vehicleClass || "van");
         option.setAttribute("data-fast-ride-vehicle-distance", distance);
         option.setAttribute("data-fast-ride-vehicle-eta", etaText);
         option.setAttribute("data-fast-ride-lat", String(vehicle.latitude || ""));

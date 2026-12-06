@@ -1,6 +1,6 @@
 ---
 import { ArrowRight, MapPin } from "@lucide/astro";
-import { auroraRoutes, getRouteCopy } from "../data/routes";
+import { auroraRoutes, getRouteCopy, getRoutePrice } from "../data/routes";
 import type { Lang } from "../data/site";
 
 interface Props { lang: Lang; }
@@ -19,7 +19,7 @@ const content = getRouteCopy(lang);
         <div class="route-page-meta">
           <span>{route.duration}</span>
           <span>{route.distanceKm} km</span>
-          {route.comingSoon ? <em class="route-coming-soon">{content.comingSoon}</em> : <strong>{content.facts[0]}: {route.fromPrice}</strong>}
+          {route.comingSoon ? <em class="route-coming-soon">{content.comingSoon}</em> : <strong>{getRoutePrice(route, lang)}</strong>}
         </div>
         {route.comingSoon ? <p class="route-coming-soon-notice">{content.comingSoonNotice}</p> : <a href={`/${lang}/routes/${route.slug}/`}>{content.cta}<ArrowRight size={15} /></a>}
       </article>

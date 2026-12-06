@@ -3,6 +3,8 @@ import { ArrowLeftRight, ArrowRight, CalendarCheck, Car, Check, ChevronDown, Che
 import { getContent, getInterfaceContent, type Lang } from "../data/site";
 import { getBookingExperience } from "../data/bookingExperience";
 import availability from "../data/availability.json";
+import rates from "../data/transferRates.json";
+import { transferCopy } from "../data/transferCopy";
 
 interface Props {
   lang: Lang;
@@ -14,6 +16,9 @@ const t = getContent(lang);
 const ui = getInterfaceContent(lang);
 const booking = t.booking;
 const experience = getBookingExperience(lang);
+const transfer = transferCopy[lang];
+const vehicles = Object.entries(rates.vehicles);
+const maxPassengers = Math.max(...vehicles.map(([, vehicle]) => vehicle.capacity));
 const formId = `transfer-booking-${variant}-${lang}`;
 const times = Array.from({ length: 96 }, (_, index) => `${String(Math.floor(index / 4)).padStart(2, "0")}:${String((index % 4) * 15).padStart(2, "0")}`);
 const bookingFeedback = {
@@ -67,12 +72,12 @@ const placeCopy = {
   data-place-old-town={placeCopy.oldTown}
   data-place-attraction={placeCopy.attraction}
   data-place-default={placeCopy.place}
-  data-estimate-loading={experience.estimateLoading}
-  data-estimate-empty={experience.estimateEmpty}
-  data-estimate-ready={experience.estimateReady}
-  data-estimate-route={experience.estimateRoute}
-  data-estimate-time={experience.estimateTime}
-  data-estimate-includes={experience.estimateIncludes}
+  data-estimate-loading={transfer.quoteLoading}
+  data-estimate-empty={transfer.quoteEmpty}
+  data-rate-on-request={transfer.onRequest}
+  data-rate-date-required={transfer.dateRequired}
+  data-rate-error={transfer.checkFailed}
+  data-max-passengers={maxPassengers}
   data-flight-checking={experience.flightChecking}
   data-flight-live={experience.flightLive}
   data-flight-unavailable={experience.flightUnavailable}
@@ -212,29 +217,27 @@ const placeCopy = {
     </div>
 
     <details class="booking-advanced full">
-      <summary><span>{experience.vehicleLabel}</span><small>{experience.vehicleHint}</small></summary>
+      <summary><span>{transfer.choose}</span><small>{transfer.chooseHint}</small></summary>
       <div class="booking-advanced-content">
         <input type="hidden" name="vehicleClass" value="comfort" data-vehicle-class-output />
-        <div class="vehicle-class-grid" role="group" aria-label={experience.vehicleLabel}>
-          {experience.vehicles.map((vehicle) => <button type="button" class:list={["vehicle-class-option", { active: vehicle.value === "comfort" }]} data-vehicle-class={vehicle.value} aria-pressed={vehicle.value === "comfort" ? "true" : "false"}>
-            <span class="vehicle-class-top"><Car size={18} /><b>{vehicle.from}</b></span>
-            <strong>{vehicle.title}</strong><small>{vehicle.text}</small>
-            <span class="vehicle-class-meta"><span>{vehicle.passengers}</span><span>{vehicle.luggage}</span></span>
+        <div class="vehicle-class-grid" role="group" aria-label={transfer.choose}>
+          {vehicles.map(([id, vehicle]) => <button type="button" class:list={["vehicle-class-option", { active: id === "comfort" }]} data-vehicle-class={id} data-capacity={vehicle.capacity} aria-pressed={String(id === "comfort")}>
+            <span class="vehicle-class-top"><Car size={18} /></span>
+            <strong>{vehicle.name}</strong><small>{id === "van" ? transfer.mercedes : transfer.skoda}</small>
+            <span class="vehicle-class-meta">{transfer.seats.replace("{capacity}", String(vehicle.capacity))}</span>
           </button>)}
         </div>
 
         <div class="booking-addon-heading"><div><strong>{experience.addonLabel}</strong><small>{experience.addonHint}</small></div></div>
         <input type="hidden" name="addons" value="[]" data-addon-output />
         <div class="booking-addon-grid">
-          {experience.addons.map((addon) => <label class="booking-addon-option"><input type="checkbox" value={addon.value} data-addon-input checked={addon.included} /><span class="booking-addon-check"><Check size={13} /></span><span class="booking-addon-copy"><strong>{addon.title}</strong><small>{addon.text}</small></span><b>{addon.price}</b></label>)}
+          {experience.addons.map((addon) => <label class="booking-addon-option"><input type="checkbox" value={addon.value} data-addon-input checked={addon.included} /><span class="booking-addon-check"><Check size={13} /></span><span class="booking-addon-copy"><strong>{addon.title}</strong><small>{addon.text}</small></span><b>{addon.included ? addon.price : transfer.onRequest}</b></label>)}
         </div>
 
         <section class="booking-estimate" data-booking-estimate aria-live="polite">
-          <div><span>{experience.estimateLabel}</span><strong data-estimate-heading>{experience.estimateEmpty}</strong><small data-estimate-meta></small></div>
-          <button type="button" class="pill-button outline" data-quote-action>{experience.estimateAction}</button>
-          <input type="hidden" name="quoteId" data-quote-id />
-          <input type="hidden" name="quoteAmount" data-quote-amount />
-          <p data-estimate-note>{experience.estimateNote}</p>
+          <div><span>{transfer.quoteLabel}</span><strong data-estimate-heading>{transfer.quoteEmpty}</strong></div>
+          <button type="button" class="pill-button outline" data-quote-action>{transfer.quoteAction}</button>
+          <p>{transfer.quoteNote}</p>
         </section>
 
         <div class="booking-assurance-grid">
@@ -318,18 +321,21 @@ const placeCopy = {
       }));
     });
 
-    booking.querySelectorAll<HTMLElement>("[data-passenger-stepper]").forEach((stepper) => {
-      const input = stepper.querySelector<HTMLInputElement>('input[name="passengers"]');
-      const count = stepper.querySelector<HTMLElement>("[data-passenger-count]");
-      const update = (next: number) => {
-        const value = Math.min(8, Math.max(1, next));
-        if (input) input.value = String(value);
-        if (count) count.textContent = value === 8 ? "8+" : String(value);
-      };
-      stepper.querySelector("[data-passenger-minus]")?.addEventListener("click", () => update(Number(input?.value || 1) - 1));
-      stepper.querySelector("[data-passenger-plus]")?.addEventListener("click", () => update(Number(input?.value || 1) + 1));
-      update(Number(input?.value || 1));
-    });
+    const passengerInput = booking.querySelector<HTMLInputElement>('[name="passengers"]');
+    const passengerCount = booking.querySelector<HTMLElement>("[data-passenger-count]");
+    const passengerMinus = booking.querySelector<HTMLButtonElement>("[data-passenger-minus]");
+    const passengerPlus = booking.querySelector<HTMLButtonElement>("[data-passenger-plus]");
+    const maxPassengers = Number(booking.dataset.maxPassengers);
+    const updatePassengers = (next: number) => {
+      const value = Math.min(maxPassengers, Math.max(1, Math.trunc(next) || 1));
+      if (passengerInput) passengerInput.value = String(value);
+      if (passengerCount) passengerCount.textContent = String(value);
+      if (passengerMinus) passengerMinus.disabled = value <= 1;
+      if (passengerPlus) passengerPlus.disabled = value >= maxPassengers;
+      passengerInput?.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    passengerMinus?.addEventListener("click", () => updatePassengers(Number(passengerInput?.value || 1) - 1));
+    passengerPlus?.addEventListener("click", () => updatePassengers(Number(passengerInput?.value || 1) + 1));
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -513,16 +519,22 @@ const placeCopy = {
     updateHourly(3);
 
     const vehicleClassOutput = booking.querySelector<HTMLInputElement>("[data-vehicle-class-output]");
+    const vehicleOptions = [...booking.querySelectorAll<HTMLButtonElement>("[data-vehicle-class]")];
     const setVehicleClass = (value: string) => {
-      if (vehicleClassOutput) vehicleClassOutput.value = value;
-      booking.querySelectorAll<HTMLButtonElement>("[data-vehicle-class]").forEach((item) => {
-        const active = item.dataset.vehicleClass === value;
+      const passengers = Number(passengerInput?.value || 1);
+      vehicleOptions.forEach((item) => { item.disabled = Number(item.dataset.capacity) < passengers; });
+      const selected = vehicleOptions.find((item) => !item.disabled && item.dataset.vehicleClass === value)
+        ?? vehicleOptions.find((item) => !item.disabled);
+      if (vehicleClassOutput && selected) vehicleClassOutput.value = selected.dataset.vehicleClass || "";
+      vehicleOptions.forEach((item) => {
+        const active = item === selected;
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
     };
-    booking.querySelectorAll<HTMLButtonElement>("[data-vehicle-class]").forEach((button) => button.addEventListener("click", () => setVehicleClass(button.dataset.vehicleClass || "comfort")));
-    setVehicleClass("comfort");
+    vehicleOptions.forEach((button) => button.addEventListener("click", () => setVehicleClass(button.dataset.vehicleClass || "comfort")));
+    passengerInput?.addEventListener("change", () => setVehicleClass(vehicleClassOutput?.value || "comfort"));
+    updatePassengers(1);
 
     const addonOutput = booking.querySelector<HTMLInputElement>("[data-addon-output]");
     const syncAddons = () => {
@@ -577,6 +589,7 @@ const placeCopy = {
         if (longitude) longitude.value = Number.isFinite(place.longitude) ? String(place.longitude) : "";
         close();
         syncDubrovnikSeason();
+        input.dispatchEvent(new Event("change", { bubbles: true }));
       };
       const render = (next: Place[], message: string, isEmpty = false) => {
         results = next;
@@ -690,13 +703,15 @@ const placeCopy = {
     if (departureParam) departureCalendar?.set(departureParam);
     const returnParam = params.get("returnDate");
     if (tripParam === "return" && returnParam) returnCalendar?.set(returnParam);
-    ["time", "returnTime", "passengers"].forEach((name) => {
+    setVehicleClass(params.get("vehicleClass") || "comfort");
+    updatePassengers(Number(params.get("passengers") || 1));
+    ["time", "returnTime"].forEach((name) => {
       const input = booking.querySelector<HTMLInputElement>(`[name="${name}"]`);
       const value = params.get(name);
       if (!input || !value) return;
       input.value = value;
-      const label = input.parentElement?.querySelector<HTMLElement>(name === "passengers" ? "[data-passenger-count]" : "[data-quick-label]");
-      if (label) label.textContent = value === "8" ? "8+" : value;
+      const label = input.parentElement?.querySelector<HTMLElement>("[data-quick-label]");
+      if (label) label.textContent = value;
     });
 
     const form = booking.querySelector<HTMLFormElement>("form");
@@ -828,16 +843,15 @@ const placeCopy = {
 
     const quoteAction = booking.querySelector<HTMLButtonElement>("[data-quote-action]");
     const estimateHeading = booking.querySelector<HTMLElement>("[data-estimate-heading]");
-    const estimateMeta = booking.querySelector<HTMLElement>("[data-estimate-meta]");
-    const quoteId = booking.querySelector<HTMLInputElement>("[data-quote-id]");
-    const quoteAmount = booking.querySelector<HTMLInputElement>("[data-quote-amount]");
+    let quoteVersion = 0;
     const clearQuote = () => {
-      if (quoteId) quoteId.value = "";
-      if (quoteAmount) quoteAmount.value = "";
+      quoteVersion++;
       if (estimateHeading) estimateHeading.textContent = booking.dataset.estimateEmpty || "";
-      if (estimateMeta) estimateMeta.textContent = "";
     };
     booking.querySelectorAll<HTMLInputElement>('[name="pickup"], [name="destination"]').forEach((field) => field.addEventListener("input", clearQuote));
+    booking.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement && ["pickup", "destination", "passengers"].includes(event.target.name)) clearQuote();
+    });
     booking.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       if (event.target.closest("[data-booking-service], [data-vehicle-class], [data-addon-input], [data-hourly-minus], [data-hourly-plus], [data-passenger-minus], [data-passenger-plus], [data-quick-trip], [data-day], [data-value]")) clearQuote();
@@ -849,23 +863,22 @@ const placeCopy = {
       if (!pickup?.value.trim()) { pickup?.focus(); return; }
       if (!destination?.value.trim()) { destination?.focus(); return; }
       const original = quoteAction.textContent || "";
+      const version = ++quoteVersion;
       quoteAction.disabled = true;
       quoteAction.textContent = booking.dataset.estimateLoading || original;
       if (estimateHeading) estimateHeading.textContent = booking.dataset.estimateLoading || "";
-      if (estimateMeta) estimateMeta.textContent = "";
       try {
         const payload = Object.fromEntries(new FormData(form).entries());
-        const response = await fetch("/api/platform?action=quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const response = await fetch("/api/platform?action=transfer-rate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.quote) throw new Error("Quote failed");
+        if (version !== quoteVersion || !estimateHeading) return;
         const quote = result.quote;
-        const currency = new Intl.NumberFormat(locale, { style: "currency", currency: quote.currency || "EUR", maximumFractionDigits: 0 }).format(Number(quote.total || 0));
-        if (estimateHeading) estimateHeading.textContent = `${booking.dataset.estimateReady || ""} · ${currency}`;
-        if (estimateMeta) estimateMeta.textContent = `${booking.dataset.estimateRoute || ""}: ${Math.round(Number(quote.distanceKm || 0))} km · ${booking.dataset.estimateTime || ""}: ${Math.round(Number(quote.durationMinutes || 0))} min`;
-        if (quoteId) quoteId.value = quote.id || "";
-        if (quoteAmount) quoteAmount.value = String(quote.total || "");
+        estimateHeading.textContent = quote.mode === "published" && typeof quote.total === "number"
+          ? new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(quote.total)
+          : (quote.mode === "date-required" ? booking.dataset.rateDateRequired : booking.dataset.rateOnRequest) || "";
       } catch (_) {
-        if (estimateHeading) estimateHeading.textContent = booking.dataset.estimateNote || "";
+        if (estimateHeading && version === quoteVersion) estimateHeading.textContent = booking.dataset.rateError || "";
       } finally {
         quoteAction.disabled = false;
         quoteAction.textContent = original;
@@ -912,6 +925,7 @@ const placeCopy = {
       outbound = "";
       setTripType("one-way");
       setService("private-transfer");
+      updatePassengers(1);
       setVehicleClass("comfort");
       updateHourly(3);
       syncAddons();

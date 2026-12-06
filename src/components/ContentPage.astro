@@ -3,6 +3,9 @@ import { ArrowRight, Car, Check, Compass, MapPin, Plane, ShieldCheck } from "@lu
 import { getContent, getInterfaceContent, type Lang, type Page } from "../data/site";
 import { getMarketingPageContent, isMarketingPage } from "../data/pageCopy";
 import { getPlatformContent } from "../data/platformPages";
+import TransferRates from "./TransferRates.astro";
+import rates from "../data/transferRates.json";
+import { transferCopy } from "../data/transferCopy";
 
 interface Props { lang: Lang; page: Page; }
 const { lang, page } = Astro.props;
@@ -11,12 +14,7 @@ const ui = getInterfaceContent(lang);
 const marketingContent = isMarketingPage(page) ? getMarketingPageContent(lang, page) : null;
 const platform = getPlatformContent(lang);
 const cardIcons = [Plane, Car, MapPin, Compass];
-const fleetVehicleImageAlt = {
-  hr: "Aurora premium vozilo za privatne transfere",
-  en: "Aurora premium vehicle for private transfers",
-  de: "Aurora Premiumfahrzeug für Privattransfers",
-  fr: "Véhicule premium Aurora pour les transferts privés",
-}[lang];
+const transfer = transferCopy[lang];
 ---
 
 <section class="content-page soft-page">
@@ -24,12 +22,30 @@ const fleetVehicleImageAlt = {
     <span class="section-marker pink-marker">{marketingContent.tag}</span>
     <h1>{marketingContent.title}</h1>
     <p class="page-intro">{marketingContent.intro}</p>
+    {page === "services" && <p class="page-intro">{transfer.drivers}</p>}
     <div class="content-page-actions">
       <a class="pill-button primary" href={`/${lang}/book/`}>{marketingContent.primaryCta}<ArrowRight size={16} /></a>
       <a class="pill-button outline" href={`/${lang}/${marketingContent.secondaryHref}/`}>{marketingContent.secondaryCta}<ArrowRight size={16} /></a>
     </div>
 
-    {page === "destinations" && marketingContent.destinationGroups ? (
+    {page === "services" && <TransferRates lang={lang} />}
+    {page === "fleet" ? (
+      <div class="content-card-grid">
+        {Object.entries(rates.vehicles).map(([id, vehicle]) => <article class="fleet-content-card">
+          {id === "van" ? (
+            <figure class="fleet-figure">
+              <div class="fleet-image"><img src="/media/fast-ride-van.png" alt={vehicle.name} loading="lazy" /></div>
+              <figcaption>{transfer.illustrative}</figcaption>
+            </figure>
+          ) : (
+            <div class="fleet-image fleet-placeholder">{transfer.photoSoon}</div>
+          )}
+          <h2>{vehicle.name}</h2>
+          <p>{transfer.seats.replace("{capacity}", String(vehicle.capacity))}. {id === "van" ? transfer.mercedes : transfer.skoda}</p>
+          <a href={`/${lang}/book/?vehicleClass=${id}#booking-form`}>{t.nav.book}<ArrowRight size={14} /></a>
+        </article>)}
+      </div>
+    ) : page === "destinations" && marketingContent.destinationGroups ? (
       <div class="tour-destination-groups">
         {marketingContent.destinationGroups.map((group) => <section class="tour-destination-group">
           <div class="tour-destination-group-heading"><span class="section-marker kiwi-marker">{group.tag}</span><h2>{group.title}</h2>{group.note && <p>{group.note}</p>}</div>
@@ -48,9 +64,8 @@ const fleetVehicleImageAlt = {
       <div class="content-card-grid">
         {marketingContent.cards.map((card, index) => {
           const Icon = cardIcons[index] || Compass;
-          return <article class:list={[{ "fleet-content-card": page === "fleet" }]}>
-            {page === "fleet" && <div class="fleet-image"><img src="/media/fast-ride-van.png" alt={fleetVehicleImageAlt} loading="lazy" /></div>}
-            {page !== "fleet" && <span><Icon size={23} /></span>}<h2>{card.title}</h2><p>{card.text}</p>{card.cta && <a href={`/${lang}/book/`}>{card.cta}<ArrowRight size={14} /></a>}
+          return <article>
+            <span><Icon size={23} /></span><h2>{card.title}</h2><p>{card.text}</p>{card.cta && <a href={`/${lang}/book/`}>{card.cta}<ArrowRight size={14} /></a>}
           </article>;
         })}
       </div>
@@ -62,6 +77,7 @@ const fleetVehicleImageAlt = {
         <span class="section-marker kiwi-marker">{marketingContent.detail.tag}</span>
         <h2>{marketingContent.detail.title}</h2>
         {marketingContent.detail.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {page === "about" && <p>{transfer.drivers}</p>}
         <ul>{marketingContent.detail.points.map((point) => <li><Check size={16} />{point}</li>)}</ul>
         <a class="pill-button primary" href={`/${lang}/book/`}>{marketingContent.detail.cta}<ArrowRight size={16} /></a>
       </div>
