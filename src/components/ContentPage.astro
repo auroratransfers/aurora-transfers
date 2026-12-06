@@ -36,12 +36,11 @@ const transfer = transferCopy[lang];
             <div class="fleet-image">
               {id === "van"
                 ? <img src="/media/fast-ride-van.png" alt={vehicle.name} loading="lazy" />
-                : <img src="/media/skoda-octavia-dubrovnik.webp" alt="Škoda Octavia 2018 · Dubrovnik" width="1280" height="720" loading="lazy" />}
+                : <img src="/media/skoda-octavia-dubrovnik.webp" alt="Škoda Octavia · Dubrovnik" width="1280" height="720" loading="lazy" />}
             </div>
             <figcaption>{id === "van" ? transfer.illustrative : transfer.skodaIllustration}</figcaption>
           </figure>
           <h2>{id === "van" ? vehicle.name : "Škoda Octavia 4+1"}</h2>
-          {id === "comfort" && <p>2018 · 1.6 TDI</p>}
           <p>{transfer.seats.replace("{capacity}", String(vehicle.capacity))}. {id === "van" ? transfer.mercedes : transfer.skoda}</p>
           <a href={`/${lang}/book/?vehicleClass=${id}#booking-form`}>{t.nav.book}<ArrowRight size={14} /></a>
         </article>)}
