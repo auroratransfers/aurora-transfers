@@ -368,8 +368,8 @@ main { width: min(1152px, calc(100% - 32px)); margin-inline: auto; padding-top: 
 @keyframes fast-ride-pulse { 50% { transform: scale(1.14); } }
 .fast-ride-vehicle-dialog { width: min(calc(100% - 28px), 500px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); color: var(--ink); background: white; box-shadow: 0 24px 68px rgba(45,39,51,.28); }
 .fast-ride-vehicle-dialog::backdrop { background: rgba(33,29,38,.5); }
-.fast-ride-dialog-image { position: relative; aspect-ratio: 4 / 3; background: var(--blue-light); }
-.fast-ride-dialog-image img { width: 100%; height: 100%; object-fit: cover; }
+.fast-ride-dialog-image { position: relative; aspect-ratio: 5 / 2; background: var(--blue-light); }
+.fast-ride-dialog-image img { width: 100%; height: 100%; object-fit: contain; }
 .fast-ride-dialog-image:has(img[hidden]) { aspect-ratio: auto; min-height: 62px; }
 .fast-ride-dialog-image > span { position: absolute; right: 12px; bottom: 12px; padding: 7px 10px; border-radius: var(--radius-inner); color: #334900; background: var(--kiwi); font-size: .77rem; font-weight: 900; }
 .fast-ride-dialog-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius); color: var(--ink); background: rgba(255,255,255,.94); cursor: pointer; }
@@ -419,8 +419,11 @@ main { width: min(1152px, calc(100% - 32px)); margin-inline: auto; padding-top: 
 .content-card-grid { margin-top: 32px; display: grid; gap: 14px; }
 .content-card-grid article { min-width: 0; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
 .content-card-grid article > span { width: 43px; height: 43px; display: grid; place-items: center; border-radius: var(--radius-inner); color: var(--purple); background: var(--purple-light); }
-.fleet-image { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 18px; overflow: hidden; border: 1px solid #ebe6ee; border-radius: var(--radius); background: var(--surface); }
-.fleet-image > img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.fleet-photos { display:grid; grid-template-columns: 1fr 2fr; gap:8px; }
+.fleet-photos > a:first-child { grid-column:1/-1; }
+.fleet-photos > a { min-width:0; display:block; margin:0; align-self:center; }
+.fleet-photos img, .vehicle-photo { width:100%; height:auto; display:block; border-radius:var(--radius); }
+.vehicle-photo { aspect-ratio: 5/2; object-fit:contain; }
 .fleet-figure { margin: 0 0 12px; }
 .fleet-figure .fleet-image { margin-bottom: 4px; }
 .fleet-figure figcaption { color: var(--muted); font-size: .8rem; }

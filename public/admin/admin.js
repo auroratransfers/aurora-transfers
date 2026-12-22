@@ -140,17 +140,13 @@ function setLastUpdated(value = new Date(), error = false) {
 
 async function session() {
   const data = await api("/api/admin-session");
-  if (data.passwordless) {
-    $("[data-password-label]").hidden = true;
-    $("[data-password-input]").hidden = true;
-    $("[data-password-input]").required = false;
-  }
+  $("[data-view=admins]").hidden = !data.owner;
   if (data.authenticated) {
     setLoggedIn(true);
     await showView("overview");
   } else if (!data.configured) {
     $("#loginError").textContent =
-      "Admin backend needs DATABASE_URL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET.";
+      "Admin backend needs DATABASE_URL and ADMIN_SESSION_SECRET.";
     $("#loginError").hidden = false;
   }
 }
@@ -161,10 +157,10 @@ $("#loginForm").addEventListener("submit", async (event) => {
   try {
     await api("/api/admin-login", {
       method: "POST",
-      body: JSON.stringify({ password: $("#password").value }),
+      body: JSON.stringify({ email: $("#loginEmail").value, password: $("#password").value }),
     });
-    setLoggedIn(true);
-    await showView("overview");
+    $("#loginForm").reset();
+    await session();
   } catch (error) {
     $("#loginError").textContent = error.message;
     $("#loginError").hidden = false;
@@ -532,6 +528,28 @@ function deviceConnection(driver) {
   return age <= LIVE_POSITION_MS ? "live" : age <= STALE_POSITION_MS ? "stale" : "offline";
 }
 
+async function loadAdmins() {
+  const data=await api("/api/admin-data?resource=admins");
+  $("#accountList").innerHTML=data.admins.map(a=>`<div class="panel split-heading"><strong>${esc(a.email)}</strong>${a.email===data.owner?"Super admin":a.enabled?`<button class="secondary-button" data-disable="${esc(a.email)}">Disable</button>`:"Disabled"}</div>`).join("");
+  $("#mailStatus").textContent=(data.mailReady?"Configured":"Email configuration missing")+" · "+data.pending+" pending";
+  $("#retryMail").disabled=!data.mailReady || !data.pending;
+}
+async function accountAction(data) {
+  try {
+    await api("/api/admin-data",{method:"POST",body:JSON.stringify(data)});
+    $("#accountForm").reset();
+    await loadAdmins();
+  } catch(error) {notify(error.message,true);}
+}
+$("#accountForm").onsubmit=e=>{
+  e.preventDefault();
+  accountAction({action:"save_admin",...Object.fromEntries(new FormData(e.target))});
+};
+$("#accountList").onclick=e=>{
+  if(e.target.dataset.disable) accountAction({action:"disable_admin",email:e.target.dataset.disable});
+};
+$("#retryMail").onclick=()=>accountAction({action:"retry_mail"});
+
 async function loadDrivers() {
   const data = await api("/api/admin-data?resource=drivers");
   state.drivers = data.drivers || [];
@@ -540,7 +558,7 @@ async function loadDrivers() {
         const connection = deviceConnection(driver);
         const canSuspend = driver.status !== "suspended" && !Number(driver.active_rides);
         return `<article class="entity-card">
-          <header><div><span class="availability ${esc(driver.status)}"></span><h2>${esc(driver.full_name)}</h2></div>${status(driver.status, "driver-status")}</header>
+          <header><div><span class="availability ${esc(driver.status)}"></span><h2>${esc(driver.full_name)}</h2><small>English</small></div>${status(driver.status, "driver-status")}</header>
           <p>${esc(driver.phone || "No phone")} · ${esc(driver.email || "No email")}</p>
           <div class="entity-facts">
             <div><span>Driver app</span><strong>${esc(connectionLabel(connection))}</strong><small>${relativeTime(driver.device_last_seen_at)}</small></div>
@@ -823,12 +841,13 @@ async function openRide(id) {
     const latest = data.positions?.[0];
     const driverItems = [{ value: "", label: "Choose driver" }, ...state.drivers.map((driver) => ({
       value: driver.id,
-      label: driver.full_name,
+      label: driver.full_name + " · English",
       meta: String(driver.status || "offline").replaceAll("_", " "),
       tone: driverStatusTone(driver.status),
     }))];
     const vehicleItems = [{ value: "", label: "Choose vehicle" }, ...state.vehicles.map((vehicle) => ({ value: vehicle.id, label: `${vehicle.plate_number} · ${vehicle.make} ${vehicle.model}` }))];
-    const statusItems = ["requested", "confirmed", "assigned", "en_route", "arrived", "in_progress", "completed", "cancelled", "no_show", "emergency"].map((value) => ({ value, label: value.replaceAll("_", " ") }));
+    const nextStates={requested:["confirmed","rejected","cancelled"],confirmed:["rejected","cancelled"],assigned:["en_route","cancelled"],en_route:["arrived","cancelled"],arrived:["in_progress","no_show","cancelled"],in_progress:["completed","emergency"],emergency:["in_progress","completed","cancelled"]};
+    const statusItems = [ride.status,...(nextStates[ride.status]||[])].map((value) => ({ value, label: value.replaceAll("_", " ") }));
     const gpsState = ride.last_location_at && Date.now() - new Date(ride.last_location_at).getTime() <= LIVE_POSITION_MS ? "live" : ride.last_location_at ? "stale" : "offline";
     $("#rideDetail").innerHTML = `
       <div class="dialog-head ride-dialog-head"><div><span class="eyebrow">${esc(ride.reference)}</span><h2>${esc(ride.rider_name)}</h2><p>${dateTime(ride.scheduled_at)}</p></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">&times;</button></div>
@@ -840,7 +859,7 @@ async function openRide(id) {
         <div class="detail-item"><span>Phone</span><strong>${esc(ride.rider_phone)}</strong></div>
         <div class="detail-item"><span>Email</span><strong>${esc(ride.rider_email)}</strong></div>
         <div class="detail-item"><span>Payment</span><strong>${esc(ride.payment_status)}</strong></div>
-        <div class="detail-item"><span>Price</span><strong>${ride.quoted_price ? `${esc(ride.quoted_price)} ${esc(ride.currency)}` : "Not set"}</strong></div>
+        <div class="detail-item"><span>Price</span><strong>${(ride.quoted_price ?? ride.quote_amount) ? `${esc((ride.quoted_price ?? ride.quote_amount))} ${esc(ride.currency)}` : "Not set"}</strong></div>
       </div>
       <section class="drawer-section">
         <div class="drawer-section-head"><div><span class="section-kicker">Live telemetry</span><h3>Last vehicle signal</h3></div>${ride.vehicle_id ? '<button class="text-button" type="button" id="viewRideOnMap">Show on map</button>' : ""}</div>
@@ -858,12 +877,13 @@ async function openRide(id) {
         <button class="secondary-button" type="button" id="dispatchRide" ${ride.status !== "confirmed" || ride.driver_id ? "disabled" : ""}>Offer to nearby drivers</button>
       </div></section>
       <section class="drawer-section"><span class="section-kicker">Commercial</span><h3>Price and ride state</h3><div class="ride-controls two-column">
-        <label><span>Quoted price</span><input id="ridePrice" type="number" min="0" step="0.01" value="${esc(ride.quoted_price || "")}"></label>
+        <label><span>Quoted price</span><input id="ridePrice" type="number" min="0" step="0.01" value="${esc((ride.quoted_price ?? ride.quote_amount) || "")}"></label>
         <label><span>Status</span>${customSelectMarkup("rideStatus", statusItems, ride.status, "Choose status")}</label>
+        <label hidden id="reasonLabel">Reason (required)<input id="statusReason" maxlength="500"></label>
         <button class="secondary-button" type="button" id="setPrice">Save price</button>
-        <button class="secondary-button" type="button" id="changeStatus">Apply status</button>
+        <button class="secondary-button" type="button" id="changeStatus" disabled>Apply status</button>
       </div></section>
-      <section class="drawer-section"><div class="drawer-section-head"><div><span class="section-kicker">Audit trail</span><h3>Ride activity</h3></div><span>${data.events.length} events</span></div><div class="timeline">${data.events.length ? data.events.map((event) => `<div class="timeline-item"><strong>${esc(event.event_type.replaceAll("_", " "))}</strong><span>${dateTime(event.occurred_at)} · ${esc(event.actor_type)}${event.to_status ? ` · ${esc(event.from_status || "new")} → ${esc(event.to_status)}` : ""}</span></div>`).join("") : '<p class="empty">No activity recorded.</p>'}</div></section>
+      <section class="drawer-section"><div class="drawer-section-head"><div><span class="section-kicker">Audit trail</span><h3>Ride activity</h3></div><span>${data.events.length} events</span></div><div class="timeline">${data.events.length ? data.events.map((event) => `<div class="timeline-item"><strong>${esc(event.event_type.replaceAll("_", " "))}</strong><span>${dateTime(event.occurred_at)} · ${esc(event.actor_type)} ${esc(event.metadata?.driver || (event.actor_type==="admin" ? event.actor_id : "") || "")} ${esc(event.metadata?.requestType || "")}${event.to_status ? ` · ${esc(event.from_status || "new")} → ${esc(event.to_status)}` : ""}</span>${event.metadata?.reason?`<p>${esc(event.metadata.reason)}</p>`:""}</div>`).join("") : '<p class="empty">No activity recorded.</p>'}</div></section>
       ${data.incidents?.length ? `<section class="drawer-section"><span class="section-kicker">Safety</span><h3>${data.incidents.length} linked incident(s)</h3>${data.incidents.map((incident) => incidentRow(incident, true)).join("")}</section>` : ""}
     `;
     initializeCustomSelects($("#rideDetail"));
@@ -871,7 +891,19 @@ async function openRide(id) {
     $("#assignRide").onclick = () => rideAction({ action: "assign_ride", rideId: id, driverId: $("#assignDriver").dataset.value, vehicleId: $("#assignVehicle").dataset.value }, id);
     $("#dispatchRide").onclick = () => rideAction({ action: "dispatch_ride", rideId: id }, id);
     $("#setPrice").onclick = () => rideAction({ action: "set_price", rideId: id, price: $("#ridePrice").value, currency: "EUR" }, id);
-    $("#changeStatus").onclick = () => rideAction({ action: "transition_ride", rideId: id, toStatus: $("#rideStatus").dataset.value, reason: "Admin operation", override: true }, id);
+    $("#rideStatus").onchange=()=>{
+      const value=$("#rideStatus").dataset.value;
+      const required=["rejected","cancelled"].includes(value);
+      $("#changeStatus").disabled=value===ride.status;
+      $("#reasonLabel").hidden=!required;
+      $("#statusReason").required=required;
+    };
+    $("#changeStatus").onclick=()=>{
+      const input=$("#statusReason");
+      input.value=input.value.trim();
+      if(!input.reportValidity()) return;
+      rideAction({action:"transition_ride",rideId:id,toStatus:$("#rideStatus").dataset.value,reason:input.required?input.value:""},id);
+    };
     if ($("#viewRideOnMap")) {
       $("#viewRideOnMap").onclick = async () => {
         $("#rideDialog").close();
@@ -944,6 +976,7 @@ async function showView(view) {
     overview: "Live operations",
     dispatch: "Dispatch board",
     rides: "All rides",
+    admins: "Administrators",
     drivers: "Driver operations",
     vehicles: "Fleet operations",
     incidents: "Safety center",
@@ -954,6 +987,7 @@ async function showView(view) {
   closeMenu();
   if (view === "overview" || view === "dispatch") await loadOperations();
   if (view === "rides") await loadRides();
+  if (view === "admins") await loadAdmins();
   if (view === "drivers") await loadDrivers();
   if (view === "vehicles") await loadVehicles();
   if (view === "incidents") await loadIncidents();

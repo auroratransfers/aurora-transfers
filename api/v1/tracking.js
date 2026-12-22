@@ -13,8 +13,8 @@ function optionalNumber(value,min,max,name){
 }
 
 function supportPhone(){
-  const value=clean(process.env.AURORA_SUPPORT_PHONE||process.env.SITE_PHONE||"+385000000000",40);
-  return value.replace(/[^+\d]/g,"")||"+385000000000";
+  const value=clean(process.env.AURORA_SUPPORT_PHONE||process.env.PUBLIC_AURORA_PHONE||process.env.SITE_PHONE||"",40);
+  return value.replace(/[^+\d]/g,"");
 }
 
 function escapeHtml(value){
@@ -96,12 +96,17 @@ module.exports=async(req,res)=>{
           return {rated:true};
         }
         if(action==="request_change"||action==="request_cancel"){
-          if(["completed","cancelled","no_show"].includes(ride.status)) throw Object.assign(new Error("This ride can no longer be changed"),{status:409});
+          if(["completed","cancelled","rejected","no_show"].includes(ride.status)) throw Object.assign(new Error("This ride can no longer be changed"),{status:409});
           const message=clean(body(req).message,1000); if(!message) throw Object.assign(new Error("A message is required"),{status:400});
           const requestType=action==="request_cancel"?"cancel":"change";
-          const [request]=await sql`insert into booking_change_requests(ride_id,request_type,message) values(${ride.id},${requestType},${message}) returning id,status,created_at`;
-          await appendEvent(sql,ride.id,"rider_change_requested","rider",null,ride.status,ride.status,{requestId:request.id,requestType});
+          return sql.begin(async tx=>{
+          const [active]=await tx`select status from rides where id=${ride.id} for update`;
+          if(active.status!==ride.status) throw Object.assign(new Error("Ride changed"),{status:409});
+          const [request]=await tx`insert into booking_change_requests(ride_id,request_type,message) values(${ride.id},${requestType},${message}) returning id,status,created_at`;
+          await appendEvent(tx,ride.id,"rider_change_requested","rider",null,ride.status,ride.status,{requestId:request.id,requestType,reason:message});
+          if(requestType==="cancel") await require("../../lib/mail.cjs").queue(tx,ride,"request_cancel",ride.rider_name,message);
           return {requested:true,request};
+          });
         }
         throw Object.assign(new Error("Unknown action"),{status:400});
       }
@@ -109,6 +114,7 @@ module.exports=async(req,res)=>{
       const safeRide={reference:ride.reference,language:ride.preferred_language,status:ride.status,service:ride.service,vehicleClass:ride.vehicle_class,addons:Array.isArray(ride.addons)?ride.addons:[],flightNumber:ride.flight_number,flightStatus:ride.flight_status,pickupAddress:ride.pickup_address,destinationAddress:ride.destination_address,scheduledAt:ride.scheduled_at,arrivedAt:ride.arrived_at,startedAt:ride.started_at,completedAt:ride.completed_at,driver:ride.driver_name?{name:ride.driver_name,photo:ride.driver_photo}:null,vehicle:ride.plate_number?{make:ride.vehicle_make,model:ride.vehicle_model,color:ride.vehicle_color,plate:ride.plate_number}:null,lastLocation:ride.last_lat==null?null:{latitude:ride.last_lat,longitude:ride.last_lng,heading:ride.last_heading,updatedAt:ride.last_location_at}};
       return {ride:safeRide,positions:positions.reverse(),supportPhone:supportPhone()};
     });
+    if(result.requested && body(req).action==="request_cancel") await withDatabase(sql=>require("../../lib/mail.cjs").deliver(sql));
     return res.status(200).json({ok:true,...result});
   }catch(error){return fail(res,error);}
 };

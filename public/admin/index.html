@@ -29,6 +29,8 @@
         <h1>Dispatch starts here.</h1>
         <p>Live fleet, bookings, safety and dispatch in one secured workspace.</p>
       </div>
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="username" required>
       <label for="password" data-password-label>Admin password</label>
       <input id="password" type="password" autocomplete="current-password" required data-password-input>
       <p class="form-error" id="loginError" hidden></p>
@@ -52,6 +54,7 @@
         <button class="nav-item" type="button" data-view="flightWatches"><span>07</span>Flight monitoring</button>
         <button class="nav-item" type="button" data-view="business"><span>08</span>Business enquiries</button>
         <button class="nav-item" type="button" data-view="partners"><span>09</span>Partner applications</button>
+        <button class="nav-item" type="button" data-view="admins" hidden><span>10</span>Admins</button>
       </nav>
       <div class="sidebar-foot">
         <span class="system-dot"></span><span>Operations online</span>
@@ -148,6 +151,7 @@
               <button class="filter-option" type="button" role="option" aria-selected="false" data-filter-value="arrived">Arrived</button>
               <button class="filter-option" type="button" role="option" aria-selected="false" data-filter-value="in_progress">In progress</button>
               <button class="filter-option" type="button" role="option" aria-selected="false" data-filter-value="completed">Completed</button>
+              <button class="filter-option" type="button" role="option" aria-selected="false" data-filter-value="rejected">Rejected</button>
               <button class="filter-option" type="button" role="option" aria-selected="false" data-filter-value="cancelled">Cancelled</button>
             </div>
           </div>
@@ -184,6 +188,18 @@
       <section id="partnersView" class="view" hidden>
         <div class="view-intro"><div><span class="eyebrow pink">Driver network</span><h2>Partner applications</h2><p>Review drivers and transport companies that applied through Work with us.</p></div></div>
         <div class="partner-application-list" id="partnerApplicationList"></div>
+      </section>
+      <section class="view" id="adminsView" hidden>
+        <h2>Administrators</h2>
+        <form id="accountForm" class="dialog-form panel">
+          <label>Administrator email<input name="email" type="email" required autocomplete="off"></label>
+          <label>Password (14–128 characters)<input name="password" type="password" minlength="14" maxlength="128" required autocomplete="new-password"></label>
+          <button class="primary-button">Add administrator / reset access</button>
+        </form>
+        <div id="accountList"></div>
+        <section class="panel dialog-form"><h3>Booking alerts</h3><p id="mailStatus"></p>
+          <button id="retryMail" class="secondary-button" type="button">Retry pending emails</button>
+        </section>
       </section>
     </main>
   </div>

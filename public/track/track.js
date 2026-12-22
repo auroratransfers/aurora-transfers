@@ -42,6 +42,8 @@ const copy = {
     arrived: "Driver has arrived",
     moving: "Ride in progress",
     completed: "Ride completed",
+    rejected: "Request declined",
+    english: "Speaks English",
     cancelled: "Ride cancelled",
     updated: "Updated",
     connecting: "Connecting",
@@ -97,6 +99,8 @@ const copy = {
     arrived: "Vozač je stigao",
     moving: "Vožnja je u tijeku",
     completed: "Vožnja je završena",
+    rejected: "Rezervacija odbijena",
+    english: "Govori engleski",
     cancelled: "Vožnja je otkazana",
     updated: "Ažurirano",
     connecting: "Povezivanje",
@@ -152,6 +156,8 @@ const copy = {
     arrived: "Fahrer ist angekommen",
     moving: "Fahrt läuft",
     completed: "Fahrt abgeschlossen",
+    rejected: "Buchung abgelehnt",
+    english: "Spricht Englisch",
     cancelled: "Fahrt storniert",
     updated: "Aktualisiert",
     connecting: "Verbindung wird hergestellt",
@@ -207,6 +213,8 @@ const copy = {
     arrived: "Le chauffeur est arrivé",
     moving: "Trajet en cours",
     completed: "Trajet terminé",
+    rejected: "Réservation refusée",
+    english: "Parle anglais",
     cancelled: "Trajet annulé",
     updated: "Actualisé",
     connecting: "Connexion",
@@ -226,7 +234,7 @@ const copy = {
 let lang = copy[requestedLanguage] ? requestedLanguage : "en",
   map,
   marker,
-  supportPhone = "+385000000000",
+  supportPhone = "",
   panicInFlight = false;
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
@@ -244,7 +252,11 @@ function setSupportPhone(value) {
   const normalized = String(value || "").replace(/[^+\d]/g, "");
   if (normalized) supportPhone = normalized;
   [$("#callAurora"), $("#panicCallAurora")].forEach((element) => {
-    if (element) element.href = `tel:${supportPhone}`;
+    if (element && supportPhone) {
+      element.hidden=false;
+      element.style.removeProperty("display");
+      element.href = "tel:"+supportPhone;
+    }
   });
 }
 function translate() {
@@ -268,6 +280,7 @@ const labels = {
   arrived: "arrived",
   in_progress: "moving",
   completed: "completed",
+  rejected: "rejected",
   cancelled: "cancelled",
   no_show: "cancelled",
   emergency: "moving",
@@ -281,6 +294,7 @@ const ranks = {
   in_progress: 4,
   emergency: 4,
   completed: 5,
+  rejected: 0,
   cancelled: 0,
   no_show: 0,
 };
@@ -331,7 +345,7 @@ function render(data) {
     ? `${tr("updated")} ${new Intl.DateTimeFormat(lang, { timeStyle: "short" }).format(new Date(r.lastLocation.updatedAt))}`
     : "";
   $("#driverDetails").innerHTML = r.driver
-    ? `<div class="driver-card"><div class="driver-avatar">${esc(r.driver.name.charAt(0))}</div><div><strong>${esc(r.driver.name)}</strong><span>${esc([r.vehicle?.color, r.vehicle?.make, r.vehicle?.model].filter(Boolean).join(" "))}</span>${r.vehicle ? `<span class="vehicle-plate">${esc(r.vehicle.plate)}</span>` : ""}</div></div>`
+    ? `<div class="driver-card"><div class="driver-avatar">${esc(r.driver.name.charAt(0))}</div><div><strong>${esc(r.driver.name)}</strong><span>${tr("english")}</span><span>${esc([r.vehicle?.color, r.vehicle?.make, r.vehicle?.model].filter(Boolean).join(" "))}</span>${r.vehicle ? `<span class="vehicle-plate">${esc(r.vehicle.plate)}</span>` : ""}</div></div>`
     : `<div class="driver-empty">${tr("waiting")}</div>`;
   const steps = [
     "confirmed",

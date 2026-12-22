@@ -54,6 +54,10 @@ module.exports = async (req,res) => {
           if(!offer || offer.status!=="offered" || new Date(offer.expires_at)<=new Date()) throw Object.assign(new Error("Dispatch offer is no longer available"),{status:409});
           if(action==="reject_offer"){
             await tx`update dispatch_offers set status='rejected',responded_at=now() where id=${offer.id}`;
+            const [ride]=await tx`select r.*,d.full_name driver_name from rides r join drivers d on d.id=${device.driver_id} where r.id=${offer.ride_id}`;
+            const reason=clean(data.reason,500);
+            await require("../../lib/rides.cjs").appendEvent(tx,ride.id,"dispatch_offer_rejected","driver",device.driver_id,ride.status,ride.status,{offerId,driver:ride.driver_name,reason});
+            await require("../../lib/mail.cjs").queue(tx,ride,"dispatch_offer_rejected",ride.driver_name,reason);
             return {offer:{id:offer.id,status:"rejected"}};
           }
           const [offeredRide]=await tx`select * from rides where id=${offer.ride_id} for update`;
@@ -79,6 +83,7 @@ module.exports = async (req,res) => {
       const updated=await transitionRide(sql,{rideId,toStatus,actorType:"driver",actorId:String(device.driver_id),metadata:{action,deviceId:device.id}});
       return {ride:updated};
     });
+    if(result.offer?.status==="rejected") await withDatabase(sql=>require("../../lib/mail.cjs").deliver(sql));
     return res.status(200).json({ok:true,...result});
   } catch(error){ return fail(res,error); }
 };

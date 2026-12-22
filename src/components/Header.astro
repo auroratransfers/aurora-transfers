@@ -1,4 +1,5 @@
 ---
+import {phone} from "../data/contact";
 import { ChevronDown, Menu, Phone, X } from "@lucide/astro";
 import { getContent, getInterfaceContent, languages, type Lang } from "../data/site";
 
@@ -47,7 +48,7 @@ const collaborationActive = collaborationLinks.some(([key]) => active === key);
           {languages.map((target) => <a class:list={[{ active: target === lang }]} href={langPath(target)}>{target.toUpperCase()}</a>)}
         </div>
       </div>
-      <a class="round-tool phone-tool" href="tel:+385000000000" aria-label={ui.call}><Phone size={16} /></a>
+      {phone && <a class="round-tool phone-tool" href={"tel:"+phone} aria-label={ui.call}><Phone size={16} /></a>}
       <a class:list={["nav-book-button", { active: active === "book" }]} href={`/${lang}/book/`} aria-label={bookingLabel}><span class="book-label-mobile">{t.nav.book}</span><span class="book-label-desktop">{bookingLabel}</span></a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-label={ui.openMenu} aria-expanded="false"><Menu class="menu-open-icon" size={21} /><X class="menu-close-icon" size={21} /></button>
     </div>

@@ -4,28 +4,11 @@ const { hashToken, randomToken } = require("../lib/security.cjs");
 const { appendEvent, reference, validateBooking } = require("../lib/rides.cjs");
 const { vehicles } = require("../src/data/transferRates.json");
 
-function origin(req) {
-  const protocol = req.headers["x-forwarded-proto"] || "https";
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "aurora-transfers.vercel.app";
-  return `${protocol}://${host}`;
-}
+const {queue,deliver,sendEmail} = require("../lib/mail.cjs");
+const {OWNER} = require("../lib/accounts.cjs");
 
 function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
-}
-
-async function sendEmail({ to, subject, html, replyTo }) {
-  if (!process.env.RESEND_API_KEY || !to) return false;
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@auroratransfers.com>",
-      to: [to], reply_to: replyTo, subject, html,
-    }),
-  });
-  if (!response.ok) throw new Error(`Email delivery failed: ${response.status}`);
-  return true;
 }
 
 function details(booking, rides, links) {
@@ -40,15 +23,7 @@ module.exports = async (req,res) => {
   if (!method(req,res,["POST"])) return;
   try {
     const booking=validateBooking(req.body && typeof req.body === "object" ? req.body : {});
-    if(!databaseConfigured()){
-      const adminEmail=process.env.BOOKING_TO_EMAIL || process.env.SITE_EMAIL;
-      const fallbackRides = [{ reference: "Outbound", scheduled_at: booking.scheduledAt }];
-      if (booking.returnScheduledAt) fallbackRides.push({ reference: "Return", scheduled_at: booking.returnScheduledAt });
-      const fallbackHtml=details(booking,fallbackRides,[]);
-      const sent=await sendEmail({to:adminEmail,replyTo:booking.email,subject:"New Aurora transfer request",html:fallbackHtml});
-      if(!sent) throw Object.assign(new Error("Booking service is not configured"),{status:503});
-      return res.status(202).json({ok:true,persisted:false,trackingUrls:[]});
-    }
+    if(!databaseConfigured()) throw Object.assign(new Error("Booking database unavailable"),{status:503});
     const created=await withDatabase((sql)=>sql.begin(async(tx)=>{
       const [rider]=await tx`insert into riders(full_name,email,phone,preferred_language) values(${booking.name},${booking.email},${booking.phone},${booking.language}) returning *`;
       const groupId=cryptoUuid();
@@ -64,15 +39,19 @@ module.exports = async (req,res) => {
         await appendEvent(tx,ride.id,"booking_created","rider",String(rider.id),null,"requested",{language:booking.language,leg:spec.leg,service:booking.service,vehicleClass:booking.vehicleClass,addons:booking.addons,quoteId:booking.quoteId,quoteAmount:legPrice});
         rides.push(ride); tokens.push(trackingToken);
       }
+      const info = [booking.email,booking.phone,vehicles[booking.vehicleClass].name,booking.passengers+" putnika",booking.flight,booking.message,
+        rides[1] && "Povratak: "+rides[1].reference+" · "+new Date(rides[1].scheduled_at).toLocaleString("hr-HR",{timeZone:"Europe/Zagreb"})].filter(Boolean).join("\n");
+      await queue(tx,rides[0],"booking_created",booking.name,"",info);
       return {rides,tokens};
     }));
-    const links=created.tokens.map((token)=>`${origin(req)}/track/?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(booking.language)}`);
+    const links=created.tokens.map((token)=>`https://aurora-transfers.vercel.app/track/?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(booking.language)}`);
     const html=details(booking,created.rides,links);
-    const adminEmail=process.env.BOOKING_TO_EMAIL || process.env.SITE_EMAIL;
-    await Promise.allSettled([
-      sendEmail({to:adminEmail,replyTo:booking.email,subject:`New Aurora booking: ${created.rides[0].reference}`,html}),
-      sendEmail({to:booking.email,replyTo:adminEmail,subject:`Aurora transfer request ${created.rides[0].reference}`,html:`<p>Dear ${escapeHtml(booking.name)},</p><p>We received your transfer request. We will confirm the driver, vehicle and final price shortly.</p>${html}`}),
-    ]);
+    await withDatabase(sql=>deliver(sql));
+    if(booking.email.toLowerCase()!==OWNER) {
+      await sendEmail({to:[booking.email],subject:"Aurora transfer request "+created.rides[0].reference,
+        html:"<p>We received your transfer request. We will confirm the driver, vehicle and final price shortly.</p>"+html},
+        "rider-"+created.rides[0].id).catch(error=>console.error("Rider receipt",error.message));
+    }
     return res.status(201).json({ok:true,references:created.rides.map((ride)=>ride.reference),trackingUrls:links});
   } catch(error){ return fail(res,error); }
 };

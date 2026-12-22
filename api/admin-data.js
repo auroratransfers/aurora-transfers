@@ -1,6 +1,6 @@
 const { withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
-const { clean, hashToken, randomToken, requireAdmin } = require("../lib/security.cjs");
+const { clean, hashToken, randomToken, currentAdmin } = require("../lib/security.cjs");
 const { appendEvent, transitionRide } = require("../lib/rides.cjs");
 const { lookupFlight } = require("../lib/flight-status.cjs");
 
@@ -92,6 +92,12 @@ async function fleetRows(sql) {
 async function getData(sql, req) {
   const params = query(req);
   const resource = params.get("resource") || "overview";
+  if (resource === "admins") {
+    const {OWNER}=require("../lib/accounts.cjs");
+    if(req.adminEmail!==OWNER) throw Object.assign(new Error("Owner only"),{status:403});
+    const [mail]=await sql`select count(*)::int pending from notification_outbox where recipient_id=${OWNER} and channel='email' and status in ('pending','failed','processing')`;
+    return {owner:OWNER,admins:await sql`select email,enabled from admin_accounts order by email`,pending:mail.pending,mailReady:Boolean(process.env.RESEND_API_KEY && process.env.BOOKING_FROM_EMAIL)};
+  }
   if (resource === "overview") {
     const [counts, rides, incidents, drivers] = await Promise.all([
       sql`select count(*) filter(where status in ('requested','confirmed','assigned','en_route','arrived','in_progress','emergency'))::int active,
@@ -112,7 +118,7 @@ async function getData(sql, req) {
     ]);
     return { counts: counts[0], rides, incidents, drivers, serverTime: new Date().toISOString() };
   }
-  if (resource === "rides") return { rides: await sql`select r.*,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,v.plate_number from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id order by r.scheduled_at desc limit 500` };
+  if (resource === "rides") return { rides: await sql`select r.*,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,v.plate_number from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id order by r.created_at desc,r.id` };
   if (resource === "fleet") return { fleet: await fleetRows(sql), serverTime: new Date().toISOString() };
   if (resource === "drivers") return {
     drivers: await sql`select
@@ -191,7 +197,7 @@ async function getData(sql, req) {
     const [ride] = await sql`select r.*,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,d.phone driver_phone,v.plate_number,v.make vehicle_make,v.model vehicle_model,v.color vehicle_color from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id where r.id=${id}`;
     if (!ride) throw Object.assign(new Error("Ride not found"), { status: 404 });
     const [events, positions, incidents, offers] = await Promise.all([
-      sql`select * from ride_events where ride_id=${id} order by occurred_at desc limit 200`,
+      sql`select * from ride_events where ride_id=${id} order by occurred_at desc`,
       sql`select latitude,longitude,accuracy_m,heading,speed_kph,battery_percent,source,recorded_at from ride_positions where ride_id=${id} order by recorded_at desc limit 300`,
       sql`select * from incidents where ride_id=${id} order by created_at desc limit 100`,
       sql`select o.*,d.full_name driver_name,v.plate_number
@@ -205,6 +211,11 @@ async function getData(sql, req) {
 
 async function postAction(sql, req) {
   const data = body(req); const action = clean(data.action, 50);
+  if (["save_admin","disable_admin"].includes(action)) return require("../lib/accounts.cjs").manage(sql,req.adminEmail,data);
+  if (action==="retry_mail" && req.adminEmail===require("../lib/accounts.cjs").OWNER) {
+    await require("../lib/mail.cjs").deliver(sql,true);
+    return {};
+  }
   if (action === "create_driver") {
     const name = clean(data.fullName, 160); if (!name) throw Object.assign(new Error("Driver name is required"), { status: 400 });
     const [driver] = await sql`insert into drivers(full_name,phone,email,license_number) values(${name},${clean(data.phone,80)||null},${clean(data.email,200)||null},${clean(data.licenseNumber,100)||null}) returning *`;
@@ -256,7 +267,7 @@ async function postAction(sql, req) {
       const [assigned] = await tx`update rides set driver_id=${driverId},vehicle_id=${vehicleId},status='assigned',updated_at=now(),version=version+1 where id=${rideId} returning *`;
       await tx`update drivers set status='busy',updated_at=now() where id=${driverId}`;
       await tx`update vehicles set status='busy',updated_at=now() where id=${vehicleId}`;
-      await appendEvent(tx, rideId, "ride_assigned", "admin", "admin", ride.status, "assigned", { driverId, vehicleId });
+      await appendEvent(tx, rideId, "ride_assigned", "admin", req.adminEmail, ride.status, "assigned", { driverId, vehicleId });
       return { ride: assigned };
     });
   }
@@ -277,20 +288,21 @@ async function postAction(sql, req) {
       if(!candidates.length) throw Object.assign(new Error("No eligible driver app devices are available"),{status:409});
       const offers=[];
       for(const candidate of candidates){const [offer]=await tx`insert into dispatch_offers(ride_id,driver_id,vehicle_id,distance_to_pickup_m,expires_at) values(${rideId},${candidate.driver_id},${candidate.vehicle_id},${candidate.distance_m},now()+interval '30 seconds') returning *`;offers.push(offer);await tx`insert into notification_outbox(ride_id,recipient_type,recipient_id,channel,template,payload) values(${rideId},'driver',${String(candidate.driver_id)},'push','new_dispatch_offer',${tx.json({offerId:offer.id,expiresAt:offer.expires_at})})`;}
-      await appendEvent(tx,rideId,"dispatch_started","admin","admin",ride.status,ride.status,{offerCount:offers.length});
+      await appendEvent(tx,rideId,"dispatch_started","admin",req.adminEmail,ride.status,ride.status,{offerCount:offers.length});
       return {offers};
     });
   }
   if (action === "transition_ride") {
     const reason=clean(data.reason,500); const toStatus=clean(data.toStatus,30);
-    const ride=await transitionRide(sql,{rideId:clean(data.rideId,40),toStatus,actorType:"admin",actorId:"admin",metadata:{reason},adminOverride:Boolean(data.override)});
+    const ride=await transitionRide(sql,{rideId:clean(data.rideId,40),toStatus,actorType:"admin",actorId:req.adminEmail,metadata:{reason}});
+    if(["rejected","cancelled"].includes(toStatus)) await require("../lib/mail.cjs").deliver(sql);
     return { ride };
   }
   if (action === "set_price") {
     const price=Number(data.price); if (!Number.isFinite(price) || price < 0) throw Object.assign(new Error("Invalid price"), { status:400 });
     const [ride]=await sql`update rides set quoted_price=${price},currency=${clean(data.currency||"EUR",3).toUpperCase()},updated_at=now() where id=${clean(data.rideId,40)} returning *`;
     if (!ride) throw Object.assign(new Error("Ride not found"), { status:404 });
-    await appendEvent(sql,ride.id,"price_set","admin","admin",ride.status,ride.status,{price,currency:ride.currency}); return {ride};
+    await appendEvent(sql,ride.id,"price_set","admin",req.adminEmail,ride.status,ride.status,{price,currency:ride.currency}); return {ride};
   }
   if (action === "set_partner_application_status") {
     const applicationId=clean(data.applicationId,40), status=clean(data.status,30);
@@ -307,7 +319,7 @@ async function postAction(sql, req) {
     const flight=result.flight || { number:watch.flight_number, status:"unavailable", departure:{}, arrival:{}, position:null };
     const [updated]=await sql`update flight_watches set provider=${result.provider},last_status=${sql.json(flight)},last_checked_at=now(),updated_at=now() where id=${watch.id} returning *`;
     await sql`update rides set flight_status=${sql.json(flight)},updated_at=now() where id=${watch.ride_id}`;
-    await appendEvent(sql,watch.ride_id,"flight_status_refreshed","admin","admin",null,null,{provider:result.provider,isLive:result.isLive,status:flight.status});
+    await appendEvent(sql,watch.ride_id,"flight_status_refreshed","admin",req.adminEmail,null,null,{provider:result.provider,isLive:result.isLive,status:flight.status});
     return { watch: updated, flight, isLive: result.isLive };
   }
   if (action === "create_device_token") {
@@ -335,8 +347,10 @@ async function postAction(sql, req) {
 }
 
 module.exports = async (req,res) => {
-  if (!method(req,res,["GET","POST"]) || !requireAdmin(req,res)) return;
+  if (!method(req,res,["GET","POST"])) return;
   try {
+    req.adminEmail=await withDatabase(sql=>currentAdmin(sql,req));
+    if(!req.adminEmail) return res.status(401).json({ok:false,error:"Authentication required"});
     const result=await withDatabase((sql)=>req.method === "GET" ? getData(sql,req) : postAction(sql,req));
     return res.status(200).json({ok:true,...result});
   } catch(error) { return fail(res,error); }

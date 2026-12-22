@@ -217,12 +217,12 @@ const placeCopy = {
     </div>
 
     <details class="booking-advanced full">
-      <summary><span>{transfer.choose}</span><small>{transfer.chooseHint}</small></summary>
+      <summary><span>{transfer.choose}</span><small>{transfer.drivers}</small></summary>
       <div class="booking-advanced-content">
         <input type="hidden" name="vehicleClass" value="comfort" data-vehicle-class-output />
         <div class="vehicle-class-grid" role="group" aria-label={transfer.choose}>
           {vehicles.map(([id, vehicle]) => <button type="button" class:list={["vehicle-class-option", { active: id === "comfort" }]} data-vehicle-class={id} data-capacity={vehicle.capacity} aria-pressed={String(id === "comfort")}>
-            <span class="vehicle-class-top"><Car size={18} /></span>
+            <img class="vehicle-photo" src={`/media/${id}-side.jpg`} alt="" loading="lazy" />
             <strong>{vehicle.name}</strong><small>{id === "van" ? transfer.mercedes : transfer.skoda}</small>
             <span class="vehicle-class-meta">{transfer.seats.replace("{capacity}", String(vehicle.capacity))}</span>
           </button>)}
@@ -887,7 +887,8 @@ const placeCopy = {
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      if (submit.disabled || !form.reportValidity()) return;
       const isReturn = tripInput?.value === "return";
       const required = [departureCalendar?.input, booking.querySelector<HTMLInputElement>('[name="time"]'), ...(isReturn ? [returnCalendar?.input, booking.querySelector<HTMLInputElement>('[name="returnTime"]')] : [])];
       let valid = true;
@@ -902,9 +903,10 @@ const placeCopy = {
       const errorMessage = booking.querySelector<HTMLElement>("[data-booking-error]");
       if (errorMessage) errorMessage.hidden = true;
       try {
+        submit.disabled = true;
         const response = await fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Booking failed");
+        if (!response.ok || !result.ok) throw new Error(result.error || "Booking failed");
         const trackingLink = booking.querySelector<HTMLAnchorElement>("[data-tracking-link]");
         if (trackingLink && result.trackingUrls?.[0]) {
           trackingLink.href = result.trackingUrls[0];
@@ -913,7 +915,7 @@ const placeCopy = {
       } catch (_) {
         if (errorMessage) errorMessage.hidden = false;
         return;
-      }
+      } finally { submit.disabled=false; }
       form.hidden = true;
       if (success) success.hidden = false;
     });

@@ -1031,6 +1031,7 @@ input:focus-visible {
   background: var(--red);
 }
 
+.status.rejected,
 .status.cancelled,
 .status.no_show,
 .status.offline,
@@ -2261,3 +2262,9 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+#accountList .panel { padding: 16px; overflow-wrap:anywhere; flex-wrap:wrap; }
+#adminsView { display:grid; gap:16px; }
+#adminsView[hidden], #reasonLabel[hidden], [data-view=admins][hidden] { display:none; }
+#reasonLabel { grid-column:1/-1; }
+.timeline-item p { overflow-wrap:anywhere; }

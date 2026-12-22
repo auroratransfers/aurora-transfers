@@ -146,8 +146,18 @@ module.exports = async (req, res) => {
       res.setHeader("Cache-Control", "private, max-age=30");
       return res.status(200).json({ ok: true, ...result });
     }
-    if (action === "availability") return availability(req, res, url);
-    if (action === "business-inquiry") return businessInquiry(req, res);
+    if (action === "contact") {
+      if (!method(req,res,["POST"])) return;
+      const raw=body(req);
+      const item=validateBusiness({companyName:"Website contact",companyType:"other",contactName:raw.name,
+        email:raw.email,language:raw.language,operatingCities:raw.route,message:raw.message || raw.route});
+      const ref=businessReference();
+      await withDatabase(sql=>sql`insert into business_inquiries(reference,language,company_name,contact_name,email,company_type,operating_cities,message)
+        values(${ref},${item.language},${item.companyName},${item.contactName},${item.email},'other',${item.operatingCities},${item.message})`);
+      return res.status(201).json({ok:true,persisted:true});
+    }
+    if (action === "availability") return await availability(req, res, url);
+    if (action === "business-inquiry") return await businessInquiry(req, res);
     return res.status(404).json({ ok: false, error: "Unknown platform action" });
   } catch (error) {
     return fail(res, error);
