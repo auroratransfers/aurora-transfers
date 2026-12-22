@@ -13,7 +13,7 @@ function optionalNumber(value,min,max,name){
 }
 
 function supportPhone(){
-  const value=clean(process.env.AURORA_SUPPORT_PHONE||process.env.PUBLIC_AURORA_PHONE||process.env.SITE_PHONE||"",40);
+  const value=clean(process.env.AURORA_SUPPORT_PHONE||process.env.PUBLIC_AURORA_PHONE||require("../../src/data/auroraContact.json").phone,40);
   return value.replace(/[^+\d]/g,"");
 }
 
