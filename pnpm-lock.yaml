@@ -20,6 +20,9 @@ importers:
       postgres:
         specifier: ^3.4.9
         version: 3.4.9
+      svix:
+        specifier: ^2.11.2
+        version: 2.11.2
 
 packages:
 
@@ -1439,6 +1442,9 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
+  standardwebhooks@1.4.2:
+    resolution: {integrity: sha512-o+vfJtMhDfyEYh9d8qdPcr4OWN7uhru7CARM+sGaGtvc4c8+Sc/tCCFIsixuZK+lGFexM1TRXY4rAKUe7QUHbA==}
+
   stream-replace-string@2.0.0:
     resolution: {integrity: sha512-TlnjJ1C0QrmxRNrON00JvaFFlNh5TTG00APw23j74ET7gkQpTASi6/L2fuiav8pzK715HXtUeClpBTw2NPSn6w==}
 
@@ -1465,6 +1471,10 @@ packages:
     resolution: {integrity: sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q==}
     engines: {node: '>=16'}
     hasBin: true
+
+  svix@2.11.2:
+    resolution: {integrity: sha512-03yLoKb/nD111sw9nNhREAbdJ3HR/Pt9SmI9YUmCsL8AzUUXLwY4P2eTbxIVldDcjmNQt73p6SzRgW/wPZNH4w==}
+    engines: {node: '>=22'}
 
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
@@ -3324,6 +3334,8 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
+  standardwebhooks@1.4.2: {}
+
   stream-replace-string@2.0.0: {}
 
   string-width@4.2.3:
@@ -3360,6 +3372,10 @@ snapshots:
       csso: 5.0.5
       picocolors: 1.1.1
       sax: 1.6.1
+
+  svix@2.11.2:
+    dependencies:
+      standardwebhooks: 1.4.2
 
   tiny-inflate@1.0.3: {}
 

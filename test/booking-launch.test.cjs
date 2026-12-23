@@ -22,6 +22,7 @@ test("manual return requests: one owner notification and a localized passenger r
     assert.equal(res.code, 201, JSON.stringify(res.body));
     assert.equal(res.body.trackingUrls.length, 2);
     const email = sent.mock.calls.at(-1).arguments[0];
+    assert.equal(email.reply_to, "info@aurora-transfers.com");
     assert.ok(email.subject.includes(title));
     assert.ok(email.html.includes("&lt;example&gt;"));
     assert.ok(email.html.includes("130 EUR"));

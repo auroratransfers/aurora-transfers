@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { email: contactEmail } = require("../src/data/auroraContact.json");
 const { databaseConfigured, withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
 const { lookupFlight } = require("../lib/flight-status.cjs");
@@ -101,7 +102,7 @@ function validateBusiness(raw) {
 async function sendBusinessEmail({ to, subject, html, replyTo }) {
   if (!process.env.RESEND_API_KEY || !to) return false;
   const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(6000),
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.BUSINESS_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
@@ -121,8 +122,8 @@ async function businessInquiry(req, res) {
     await withDatabase((sql) => sql`insert into business_inquiries(reference,language,company_name,contact_name,email,phone,company_type,operating_cities,monthly_rides,message)
       values(${id},${inquiry.language},${inquiry.companyName},${inquiry.contactName},${inquiry.email},${inquiry.phone || null},${inquiry.companyType},${inquiry.operatingCities || null},${inquiry.monthlyRides || null},${inquiry.message})`);
   }
-  const to = process.env.BUSINESS_TO_EMAIL || process.env.BOOKING_TO_EMAIL || process.env.SITE_EMAIL;
-  const sent = await sendBusinessEmail({ to, replyTo: inquiry.email, subject: `Aurora business inquiry: ${id}`, html });
+  const to = process.env.BUSINESS_TO_EMAIL || contactEmail;
+  const sent = await sendBusinessEmail({ to, replyTo: inquiry.email, subject: `Aurora business inquiry: ${id}`, html }).catch(() => false);
   if (!databaseConfigured() && !sent) throw Object.assign(new Error("Business inquiries are not configured"), { status: 503 });
   return res.status(201).json({ ok: true, reference: id, persisted: databaseConfigured(), emailed: sent });
 }
@@ -154,7 +155,14 @@ module.exports = async (req, res) => {
       const ref=businessReference();
       await withDatabase(sql=>sql`insert into business_inquiries(reference,language,company_name,contact_name,email,company_type,operating_cities,message)
         values(${ref},${item.language},${item.companyName},${item.contactName},${item.email},'other',${item.operatingCities},${item.message})`);
-      return res.status(201).json({ok:true,persisted:true});
+      const emailed = await sendBusinessEmail({
+        to: contactEmail,
+        replyTo: item.email,
+        subject: "Aurora kontakt · " + ref,
+        html: `<h2>Aurora · ${ref}</h2><p>${escapeHtml(item.contactName)}<br>${escapeHtml(item.email)}</p><p>${escapeHtml(item.operatingCities)}</p><p>${escapeHtml(item.message)}</p>`,
+      }).catch(() => false);
+      if (!emailed) console.error("Contact saved but email not sent", ref);
+      return res.status(201).json({ok:true,persisted:true,emailed});
     }
     if (action === "availability") return await availability(req, res, url);
     if (action === "business-inquiry") return await businessInquiry(req, res);

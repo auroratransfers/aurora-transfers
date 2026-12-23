@@ -15,6 +15,7 @@
     "@astrojs/sitemap": "^3.6.0",
     "@lucide/astro": "^1.35.0",
     "astro": "^5.1.5",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.9",
+    "svix": "^2.11.2"
   }
 }

@@ -5,7 +5,7 @@ const { appendEvent, reference, validateBooking } = require("../lib/rides.cjs");
 const { vehicles } = require("../src/data/transferRates.json");
 
 const {queue,deliver,sendEmail} = require("../lib/mail.cjs");
-const {phone} = require("../src/data/auroraContact.json");
+const {phone, email: contactEmail} = require("../src/data/auroraContact.json");
 const {OWNER} = require("../lib/accounts.cjs");
 
 function escapeHtml(value) {
@@ -67,7 +67,7 @@ module.exports = async (req,res) => {
     const email=receipt(booking,created.rides,links);
     await withDatabase(sql=>deliver(sql)).catch(()=>console.error('Owner mail pending'));
     if(booking.email.toLowerCase()!==OWNER) {
-      await sendEmail({to:[booking.email],...email},
+      await sendEmail({to:[booking.email],reply_to:contactEmail,...email},
         "rider-"+created.rides[0].id).catch(error=>console.error("Rider receipt",error.message));
     }
     return res.status(201).json({ok:true,references:created.rides.map((ride)=>ride.reference),trackingUrls:links});
