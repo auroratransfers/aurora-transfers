@@ -144,6 +144,13 @@ async function session() {
   if (data.authenticated) {
     setLoggedIn(true);
     await showView("overview");
+    const url = new URL(window.location.href);
+    const rideId = url.searchParams.get("ride");
+    if (rideId && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(rideId)) {
+      url.searchParams.delete("ride");
+      history.replaceState(history.state, "", url);
+      await openRide(rideId);
+    }
   } else if (!data.configured) {
     $("#loginError").textContent =
       "Admin backend needs DATABASE_URL and ADMIN_SESSION_SECRET.";

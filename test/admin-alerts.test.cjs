@@ -20,10 +20,13 @@ test("only booking, rejection and cancellation alerts go to owner",async()=>{
   const tx=(_, ...values)=>rows.push(values);
   tx.json=x=>x;
   for(const event of ["booking_created","dispatch_offer_rejected","rejected","request_cancel","cancelled"]){
-    await queue(tx,{reference:"TEST",scheduled_at:new Date()},event,"actor","Reason");
+    await queue(tx,{id:"894a6979-795a-4489-8ccf-c40ef230a818",reference:"TEST",scheduled_at:new Date()},event,"actor","Reason <example>");
     const row=rows.at(-1);
     assert.equal(row[1],OWNER);
     assert.match(row[3].text,/Reason/);
+    assert.match(row[3].html,/Reason &lt;example&gt;/);
+    assert.ok(row[3].html.includes('href="https://aurora-transfers.com/admin/?ride=894a6979-795a-4489-8ccf-c40ef230a818"'));
+    assert.ok(!row[3].html.includes("/track/"));
   }
   for(const event of ["confirmed","accepted","assigned","completed"]) await assert.rejects(queue(tx,{},event));
   assert.equal(rows.length,5);
