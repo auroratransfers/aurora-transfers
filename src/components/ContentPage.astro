@@ -1,5 +1,6 @@
 ---
-import {phone,contactText} from "../data/contact";
+import FormNotice from "./FormNotice.astro";
+import {phone,email,address,contactText} from "../data/contact";
 import { ArrowRight, Car, Check, Compass, MapPin, Plane, ShieldCheck } from "@lucide/astro";
 import { getContent, getInterfaceContent, type Lang, type Page } from "../data/site";
 import { getMarketingPageContent, isMarketingPage } from "../data/pageCopy";
@@ -98,7 +99,7 @@ const transfer = transferCopy[lang];
     </div>
   </> : <>
     <span class="section-marker pink-marker">{t.nav.contact}</span><h1>{ui.pages.contactTitle}</h1><p class="page-intro">{ui.pages.contactIntro}</p>
-    <div class="contact-page-grid"><div class="contact-panel purple-grid"><ShieldCheck size={29} /><h2>Aurora Private Transfers</h2><p>Dubrovnik, {ui.country}</p>{phone && <a href={"tel:"+phone}>{phone}</a>}</div><form class="simple-form" method="post" data-contact data-ok={contactText[lang][1]} data-error={contactText[lang][2]}><label>{ui.pages.name}<input name="name" required /></label><label>{ui.pages.email}<input name="email" type="email" required /></label><label>{ui.pages.route}<input name="route" required /></label><label>{ui.pages.message}<textarea name="message" rows="4"></textarea></label><button class="pill-button primary" type="submit">{contactText[lang][0]}<ArrowRight size={16} /></button><p role="status"></p></form></div>
+    <div class="contact-page-grid"><div class="contact-panel purple-grid"><ShieldCheck size={29} /><h2>Aurora Private Transfers</h2><p>{address}, {ui.country}</p><a href={"mailto:"+email}>{email}</a>{phone && <a href={"tel:"+phone}>{phone}</a>}</div><form class="simple-form" method="post" data-contact data-ok={contactText[lang][1]} data-error={contactText[lang][2]}><label>{ui.pages.name}<input name="name" required /></label><label>{ui.pages.email}<input name="email" type="email" required /></label><label>{ui.pages.route}<input name="route" required /></label><label>{ui.pages.message}<textarea name="message" rows="4"></textarea></label><input type="hidden" name="language" value={lang} /><FormNotice lang={lang} /><button class="pill-button primary" type="submit">{contactText[lang][0]}<ArrowRight size={16} /></button><p role="status"></p></form></div>
     <div class="page-cta"><div><h2>{t.cta.title}</h2><p>{t.cta.text}</p></div><a class="pill-button kiwi" href={`/${lang}/book/`}>{t.cta.button}<ArrowRight size={16} /></a></div>
   </>}
 </section>

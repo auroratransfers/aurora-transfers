@@ -1,4 +1,6 @@
 ---
+import { requestLabels } from "../data/legal";
+import FormNotice from "./FormNotice.astro";
 import { ArrowLeftRight, ArrowRight, CalendarCheck, Car, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Mail, MapPin, MessageCircle, Minus, Phone, Plane, Plus, User, Users } from "@lucide/astro";
 import { getContent, getInterfaceContent, type Lang } from "../data/site";
 import { getBookingExperience } from "../data/bookingExperience";
@@ -78,21 +80,6 @@ const placeCopy = {
   data-rate-date-required={transfer.dateRequired}
   data-rate-error={transfer.checkFailed}
   data-max-passengers={maxPassengers}
-  data-flight-checking={experience.flightChecking}
-  data-flight-live={experience.flightLive}
-  data-flight-unavailable={experience.flightUnavailable}
-  data-flight-external-tracker={experience.flightExternalTracker}
-  data-flight-airline={experience.flightAirline}
-  data-flight-departure={experience.flightDeparture}
-  data-flight-arrival={experience.flightArrival}
-  data-flight-scheduled={experience.flightScheduled}
-  data-flight-estimated={experience.flightEstimated}
-  data-flight-actual={experience.flightActual}
-  data-flight-terminal={experience.flightTerminal}
-  data-flight-gate={experience.flightGate}
-  data-flight-delay={experience.flightDelay}
-  data-flight-aircraft={experience.flightAircraft}
-  data-flight-minutes={experience.flightMinutes}
   data-dubrovnik-season-start={availability.dubrovnikSeasonStart}
 >
   {variant === "hero" ? (
@@ -112,7 +99,7 @@ const placeCopy = {
         <div id={`${formId}-service-options`} class="booking-service-grid" role="group" aria-label={experience.serviceLabel}>
           {experience.services.map((service) => <button type="button" class:list={["booking-service-option", { active: service.value === "private-transfer" }]} data-booking-service={service.value} aria-pressed={service.value === "private-transfer" ? "true" : "false"}>
             <span class="booking-service-copy">
-              <span class="booking-service-title"><span class="booking-service-icon">{service.value === "airport-arrival" || service.value === "airport-concierge" ? <Plane size={14} /> : service.value === "hourly-chauffeur" ? <Clock3 size={14} /> : service.value === "group-transfer" ? <Users size={14} /> : service.value === "aurora-now" ? <MapPin size={14} /> : <Car size={14} />}</span><strong>{service.title}</strong></span>
+              <span class="booking-service-title"><span class="booking-service-icon">{service.value === "airport-arrival" || service.value === "airport-concierge" ? <Plane size={14} /> : service.value === "hourly-chauffeur" ? <Clock3 size={14} /> : service.value === "group-transfer" ? <Users size={14} /> : <Car size={14} />}</span><strong>{service.title}</strong></span>
               <small>{service.text}</small>
             </span>
           </button>)}
@@ -212,7 +199,7 @@ const placeCopy = {
 
     <div class="hero-extra-fields full">
       <label for={`${formId}-phone`}>{booking.phone}<div class="input-wrap"><Phone size={16} /><input id={`${formId}-phone`} name="phone" type="tel" autocomplete="tel" required placeholder={contactPlaceholders.phone} /></div></label>
-      <div class="flight-field"><label for={`${formId}-flight`}>{booking.flight}<div class="flight-input-row"><div class="input-wrap flight-input-wrap"><Plane size={16} /><input id={`${formId}-flight`} name="flight" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-flight-input /></div><button class="flight-check-button" type="button" data-flight-check>{experience.flightCheck}</button></div></label><input type="hidden" name="flightStatus" data-flight-status-output /><small class="flight-field-hint">{experience.flightHint}</small><div class="flight-check-result" data-flight-result hidden aria-live="polite" aria-atomic="true"></div><a class="flight-external-link" data-flight-external-link hidden target="_blank" rel="noopener noreferrer">{experience.flightExternalTracker}</a></div>
+      <label for={`${formId}-flight`}>{booking.flight}<div class="input-wrap"><Plane size={16} /><input id={`${formId}-flight`} name="flight" autocomplete="off" autocorrect="off" spellcheck="false" /></div></label>
       <label class="full" for={`${formId}-message`}>{booking.message}<div class="input-wrap"><MessageCircle size={16} /><input id={`${formId}-message`} name="message" autocomplete="off" /></div></label>
     </div>
 
@@ -240,13 +227,10 @@ const placeCopy = {
           <p>{transfer.quoteNote}</p>
         </section>
 
-        <div class="booking-assurance-grid">
-          <article><strong>{experience.paymentLabel}</strong><p>{experience.paymentText}</p><span>{experience.paymentAction}</span></article>
-          <article><strong>{experience.manageLabel}</strong><p>{experience.manageText}</p><span>{experience.manageAction}</span></article>
-        </div>
       </div>
     </details>
 
+    <FormNotice lang={lang} booking />
     <p class="booking-error full" data-booking-error hidden>{bookingFeedback.error}</p>
     <div class="hero-booking-actions full">
       <div class="quick-control" data-passenger-stepper>
@@ -254,7 +238,7 @@ const placeCopy = {
         <input type="hidden" name="passengers" value="1" />
         <div class="passenger-stepper"><Users size={16} /><button type="button" data-passenger-minus aria-label={ui.decreasePassengers}><Minus size={15} /></button><strong data-passenger-count>1</strong><button type="button" data-passenger-plus aria-label={ui.increasePassengers}><Plus size={15} /></button></div>
       </div>
-      <button class="pill-button primary hero-booking-submit" type="submit">{variant === "hero" ? t.hero.primary : booking.submit}<ArrowRight size={16} /></button>
+      <button class="pill-button primary hero-booking-submit" type="submit">{requestLabels[lang].submit}<ArrowRight size={16} /></button>
     </div>
   </form>
 
@@ -717,130 +701,6 @@ const placeCopy = {
     const form = booking.querySelector<HTMLFormElement>("form");
     const success = booking.querySelector<HTMLElement>("[data-booking-success]");
 
-    const flightInput = booking.querySelector<HTMLInputElement>("[data-flight-input]");
-    const flightButton = booking.querySelector<HTMLButtonElement>("[data-flight-check]");
-    const flightResult = booking.querySelector<HTMLElement>("[data-flight-result]");
-    const flightExternalLink = booking.querySelector<HTMLAnchorElement>("[data-flight-external-link]");
-    const flightStatusOutput = booking.querySelector<HTMLInputElement>("[data-flight-status-output]");
-    const formatFlightTime = (value?: string | null, timezone?: string | null) => {
-      if (!value) return "";
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return "";
-      const options: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
-      try {
-        return new Intl.DateTimeFormat(locale, { ...options, timeZone: timezone || undefined }).format(date);
-      } catch (_) {
-        return new Intl.DateTimeFormat(locale, options).format(date);
-      }
-    };
-    const setFlightMessage = (message: string, trackingUrl?: string) => {
-      if (!flightResult) return;
-      flightResult.classList.remove("is-live");
-      const text = document.createElement("p");
-      text.className = "flight-result-message";
-      text.textContent = message;
-      const safeTrackingUrl = trackingUrl?.startsWith("https://www.flightradar24.com/") ? trackingUrl : "";
-      if (flightExternalLink) {
-        flightExternalLink.hidden = !safeTrackingUrl;
-        if (safeTrackingUrl) flightExternalLink.href = safeTrackingUrl;
-        else flightExternalLink.removeAttribute("href");
-      }
-      flightResult.replaceChildren(text);
-      flightResult.hidden = false;
-    };
-    const flightAirport = (leg: { airport?: string | null; iata?: string | null } = {}) => {
-      if (!leg.airport) return leg.iata || "";
-      return leg.iata && !leg.airport.includes(leg.iata) ? `${leg.airport} (${leg.iata})` : leg.airport;
-    };
-    const renderFlightResult = (flight: any) => {
-      if (!flightResult) return;
-      const departure = flight.departure || {};
-      const arrival = flight.arrival || {};
-      const header = document.createElement("div");
-      header.className = "flight-result-header";
-      const title = document.createElement("div");
-      const heading = document.createElement("strong");
-      heading.textContent = booking.dataset.flightLive || "";
-      const codes = [flight.number, flight.iata, flight.icao]
-        .filter((code: unknown, index: number, values: unknown[]) => Boolean(code) && values.indexOf(code) === index)
-        .join(" · ");
-      const reference = document.createElement("small");
-      reference.textContent = [flight.airline, codes].filter(Boolean).join(" · ");
-      title.append(heading, reference);
-      const status = document.createElement("span");
-      status.className = "flight-status-badge";
-      status.textContent = String(flight.status || "scheduled");
-      header.append(title, status);
-
-      const details = document.createElement("div");
-      details.className = "flight-result-grid";
-      const addDetail = (label: string | undefined, value: string | number | null | undefined) => {
-        if (!label || value === null || value === undefined || value === "") return;
-        const item = document.createElement("div");
-        const detailLabel = document.createElement("small");
-        const detailValue = document.createElement("strong");
-        detailLabel.textContent = label;
-        detailValue.textContent = String(value);
-        item.append(detailLabel, detailValue);
-        details.append(item);
-      };
-      addDetail(booking.dataset.flightAirline, flight.airline);
-      addDetail(booking.dataset.flightDeparture, flightAirport(departure));
-      addDetail(booking.dataset.flightArrival, flightAirport(arrival));
-      addDetail(booking.dataset.flightScheduled, formatFlightTime(arrival.scheduled, arrival.timezone));
-      addDetail(booking.dataset.flightEstimated, formatFlightTime(arrival.estimated, arrival.timezone));
-      addDetail(booking.dataset.flightActual, formatFlightTime(arrival.actual, arrival.timezone));
-      addDetail(booking.dataset.flightTerminal, arrival.terminal);
-      addDetail(booking.dataset.flightGate, arrival.gate);
-      addDetail(booking.dataset.flightDelay, arrival.delayMinutes ? `${arrival.delayMinutes} ${booking.dataset.flightMinutes || "min"}` : "");
-      addDetail(booking.dataset.flightAircraft, [flight.aircraft?.iata, flight.aircraft?.icao, flight.aircraft?.registration]
-        .filter((code: unknown, index: number, values: unknown[]) => Boolean(code) && values.indexOf(code) === index)
-        .join(" · "));
-      flightResult.classList.add("is-live");
-      flightResult.replaceChildren(header, details);
-      flightResult.hidden = false;
-    };
-    const resetFlightStatus = () => {
-      if (flightStatusOutput) flightStatusOutput.value = "";
-      if (flightResult) {
-        flightResult.classList.remove("is-live");
-        flightResult.hidden = true;
-        flightResult.replaceChildren();
-      }
-      if (flightExternalLink) {
-        flightExternalLink.hidden = true;
-        flightExternalLink.removeAttribute("href");
-      }
-    };
-    flightInput?.addEventListener("input", resetFlightStatus);
-    booking.querySelector<HTMLInputElement>('[name="date"]')?.addEventListener("change", resetFlightStatus);
-    flightButton?.addEventListener("click", async () => {
-      const flight = flightInput?.value.trim();
-      if (!flight) { flightInput?.focus(); return; }
-      const original = flightButton.textContent || "";
-      flightButton.disabled = true;
-      flightButton.textContent = booking.dataset.flightChecking || original;
-      setFlightMessage(booking.dataset.flightChecking || "");
-      try {
-        const date = booking.querySelector<HTMLInputElement>('[name="date"]')?.value || "";
-        const response = await fetch(`/api/platform?action=flight-status&flight=${encodeURIComponent(flight)}&date=${encodeURIComponent(date)}`, { cache: "no-store" });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error("Flight lookup failed");
-        if (!result.isLive || !result.flight) {
-          if (flightStatusOutput) flightStatusOutput.value = "";
-          setFlightMessage(booking.dataset.flightUnavailable || "", result.trackingUrl);
-          return;
-        }
-        renderFlightResult(result.flight);
-        if (flightStatusOutput) flightStatusOutput.value = JSON.stringify(result.flight);
-      } catch (_) {
-        setFlightMessage(booking.dataset.flightUnavailable || "");
-      } finally {
-        flightButton.disabled = false;
-        flightButton.textContent = original;
-      }
-    });
-
     const quoteAction = booking.querySelector<HTMLButtonElement>("[data-quote-action]");
     const estimateHeading = booking.querySelector<HTMLElement>("[data-estimate-heading]");
     let quoteVersion = 0;
@@ -931,7 +791,6 @@ const placeCopy = {
       setVehicleClass("comfort");
       updateHourly(3);
       syncAddons();
-      resetFlightStatus();
       clearQuote();
       booking.querySelectorAll<HTMLElement>("[data-quick-label]").forEach((label) => { label.textContent = label.dataset.quickEmpty || ""; });
       booking.querySelectorAll<HTMLElement>("[data-place-autocomplete]").forEach((field) => {

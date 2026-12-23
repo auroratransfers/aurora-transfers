@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { phone, email, owner, address, oib } from "../../data/contact";
+import { getInterfaceContent, languages, type Lang } from "../../data/site";
+import { requestLabels, legal } from "../../data/legal";
+export function getStaticPaths() {
+  return languages.flatMap(lang => ["privacy", "terms"].map(legal => ({params: {lang, legal}})));
+}
+const lang = Astro.params.lang as Lang;
+const page = Astro.params.legal as "privacy" | "terms";
+const labels = requestLabels[lang];
+const sections = legal[lang][page];
+---
+<BaseLayout lang={lang} active={page} title={labels[page] + " | Aurora Private Transfers"} description={sections[0][1]}>
+  <article class="soft-page legal">
+    <span class="section-marker kiwi-marker">Aurora Private Transfers</span>
+    <h1>{labels[page]}</h1>
+    {sections.map(([title, body]) => <section><h2>{title}</h2><p>{body}</p></section>)}
+    <h2>{labels.contact}</h2>
+    <address>
+      {owner} · Aurora Private Transfers<br />
+      {address}, {getInterfaceContent(lang).country} · OIB: {oib}<br />
+      <a href={"mailto:"+email}>{email}</a><br />
+      <a href={"tel:"+phone}>{phone}</a>
+    </address>
+    {page === "privacy" && <a href="https://azop.hr/">AZOP</a>}
+  </article>
+</BaseLayout>
+<style>
+  .legal { max-width: 48rem; margin-inline: auto; overflow-wrap: anywhere; line-height: 1.6; }
+  .legal h1 { font-size: 2rem; line-height: 1.2; margin-block: 1rem; }
+  .legal h2 { font-size: 1.25rem; margin: 1.6rem 0 .35rem; }
+  .legal address { font-style: normal; }
+  .legal a { text-decoration: underline; }
+  @media(min-width: 700px) { .legal h1 { font-size: 2.75rem; } }
+</style>

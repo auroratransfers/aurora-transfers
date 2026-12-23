@@ -1,6 +1,6 @@
 ---
 import { transferCopy } from "../data/transferCopy";
-import { ArrowRight, CalendarCheck, Car, Check, Clock3, Compass, MapPin, Plane, Route, ShieldCheck, Ship, Sparkles } from "@lucide/astro";
+import { ArrowRight, CalendarCheck, Car, Check, Compass, MapPin, Plane, Route, ShieldCheck, Ship, Sparkles } from "@lucide/astro";
 import TransferBookingForm from "./TransferBookingForm.astro";
 import { getContent, getInterfaceContent, type Lang } from "../data/site";
 
@@ -21,7 +21,7 @@ const pillarIcons = [Plane, Route, Ship, Compass];
       <a class="pill-button primary" href="#hero-booking"><CalendarCheck size={17} />{t.hero.primary}</a>
       <a class="pill-button outline" href={`/${lang}/destinations/`}><Compass size={17} />{t.hero.secondary}</a>
     </div>
-    <div class="hero-trust"><span><ShieldCheck size={17} />{ui.licensedDrivers}</span><span><Clock3 size={17} />{ui.available247}</span></div>
+    <div class="hero-trust"><span><ShieldCheck size={17} />{ui.licensedDrivers}</span></div>
   </div>
   <TransferBookingForm lang={lang} variant="hero" />
 </section>
@@ -30,9 +30,6 @@ const pillarIcons = [Plane, Route, Ship, Compass];
   <div class="image-card">
     <img src="/media/dubrovnik-night.jpg" alt={ui.imageAltHarbor} loading="lazy" />
     <div class="image-caption"><div><strong>Aurora Private Transfers</strong><span>{ui.imageCaption}</span></div><span class="location-pill"><MapPin size={14} /> Dubrovnik</span></div>
-    <div class="stats-grid">
-      <div><strong>10k+</strong><span>{t.stats[0]}</span></div><div><strong>50+</strong><span>{t.stats[1]}</span></div><div><strong>10+</strong><span>{t.stats[2]}</span></div>
-    </div>
   </div>
   <div class="intro-content">
     <span class="section-marker kiwi-marker">{t.welcome.tag}</span>

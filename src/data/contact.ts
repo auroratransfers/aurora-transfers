@@ -1,4 +1,5 @@
 import contact from "./auroraContact.json";
+export const {email, owner, address, oib} = contact;
 export const phone = (import.meta.env.PUBLIC_AURORA_PHONE || contact.phone).replace(/[^+0-9]/g,"");
 export const contactText = {
   en:["Send message","Message received. We’ll be in touch.","Message not sent. Please try again."],

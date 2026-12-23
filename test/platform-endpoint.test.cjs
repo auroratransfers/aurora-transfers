@@ -12,12 +12,24 @@ function response() {
   };
 }
 
-test("platform endpoint serves a test quote from its consolidated route", async () => {
+test("legacy quote requires a date instead of inventing a price", async () => {
   const res = response();
   await handler({ method: "POST", url: "/api/platform?action=quote", body: { pickup: "Dubrovnik Airport", destination: "Dubrovnik Old Town", passengers: "2" } }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.payload.ok, true);
-  assert.equal(res.payload.quote.mode, "demo");
+  assert.equal(res.payload.quote.mode, "date-required");
+  assert.equal(res.payload.quote.total, null);
+});
+
+test("both price endpoints show the same published summer fare", async () => {
+  for (const action of ["quote", "transfer-rate"]) {
+    const res = response();
+    await handler({method: "POST", url: "/api/platform?action=" + action, body: {
+      pickup: "Dubrovnik Airport", destination: "Dubrovnik", date: "2027-07-10", vehicleClass: "van", passengers: "5"
+    }}, res);
+    assert.equal(res.payload.quote.mode, "published");
+    assert.equal(res.payload.quote.total, 90);
+  }
 });
 
 test("platform endpoint does not invent flight data without a provider key", async () => {

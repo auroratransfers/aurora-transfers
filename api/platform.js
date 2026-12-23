@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const { databaseConfigured, withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
 const { lookupFlight } = require("../lib/flight-status.cjs");
-const { calculateQuote, coordinate } = require("../lib/quote-engine.cjs");
+const { coordinate } = require("../lib/quote-engine.cjs");
 const { calculateTransferRate } = require("../lib/transfer-rates.cjs");
 const { vehicles: bookableVehicles } = require("../src/data/transferRates.json");
 const { haversineMeters } = require("../lib/rides.cjs");
@@ -137,7 +137,7 @@ module.exports = async (req, res) => {
       if (!String(payload.pickup || "").trim() || !String(payload.destination || "").trim()) {
         throw Object.assign(new Error("Pickup and destination are required"), { status: 400 });
       }
-      const quote = action === "transfer-rate" ? calculateTransferRate(payload) : calculateQuote(payload);
+      const quote = calculateTransferRate(payload);
       return res.status(200).json({ ok: true, quote });
     }
     if (action === "flight-status") {

@@ -681,7 +681,7 @@ async function loadFlightWatches() {
       element.disabled = true;
       try {
         const result = await api("/api/admin-data", { method: "POST", body: JSON.stringify({ action: "refresh_flight_watch", watchId: element.dataset.refreshFlight }) });
-        notify(result.isLive ? "Live flight status updated." : "Flight refreshed with demo data. Add AVIATIONSTACK_API_KEY for live status.");
+        notify(result.isLive ? "Live flight status updated." : "Live flight status unavailable. Check the airline or airport directly.");
         await loadFlightWatches();
       } catch (error) {
         notify(error.message, true);

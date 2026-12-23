@@ -5,5 +5,5 @@ export default defineConfig({
   site: "https://aurora-transfers.com",
   output: "static",
   trailingSlash: "always",
-  integrations: [sitemap()]
+  integrations: [sitemap({ filter: (url) => new URL(url).pathname !== "/en/" })]
 });

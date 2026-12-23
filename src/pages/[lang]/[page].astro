@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BookingPage from "../../components/BookingPage.astro";
 import ContentPage from "../../components/ContentPage.astro";
-import PartnerApplicationPage from "../../components/PartnerApplicationPage.astro";
+import {phone} from "../../data/contact";
 import BusinessPage from "../../components/BusinessPage.astro";
 import ConciergePage from "../../components/ConciergePage.astro";
 import HelpPage from "../../components/HelpPage.astro";
@@ -15,11 +15,19 @@ const lang = Astro.params.lang as Lang;
 const page = Astro.params.page as Page;
 const t = getContent(lang);
 const marketingContent = isMarketingPage(page) ? getMarketingPageContent(lang, page) : null;
-const partnerContent = page === "work-with-us" ? getPartnerApplicationContent(lang) : null;
+const partnerContent = page === "work-with-us" ? {
+  title: getPartnerApplicationContent(lang).title,
+  intro: {
+    hr: "Želite voziti s nama? Nazovite nas i recite nam iz kojeg grada vozite i koje vozilo imate. Dokumente i fotografije zatražit ćemo naknadno.",
+    en: "Interested in driving with us? Call us with your base city and vehicle details. We’ll request documents and photos separately.",
+    de: "Sie möchten für uns fahren? Rufen Sie uns an und nennen Sie uns Ihren Standort und Ihr Fahrzeug. Dokumente und Fotos fragen wir separat an.",
+    fr: "Envie de conduire avec nous ? Appelez-nous pour nous présenter votre ville de départ et votre véhicule. Nous demanderons les documents et photos séparément."
+  }[lang]
+} : null;
 const platform = getPlatformContent(lang);
 const customTitle = page === "business" ? platform.business.title : page === "concierge" ? platform.concierge.title : page === "help" ? platform.help.title : null;
 const customDescription = page === "business" ? platform.business.intro : page === "concierge" ? platform.concierge.intro : page === "help" ? platform.help.intro : null;
 const title = page === "book" ? `${t.booking.title} | Aurora Private Transfers` : partnerContent ? `${partnerContent.title} | Aurora Private Transfers` : marketingContent ? `${marketingContent.title} | Aurora Private Transfers` : customTitle ? `${customTitle} | Aurora Private Transfers` : `${t.nav[page]} | Aurora Private Transfers`;
 const description = page === "book" ? t.booking.intro : partnerContent?.intro || marketingContent?.seoDescription || customDescription || t.hero.text;
 ---
-<BaseLayout lang={lang} active={page} title={title} description={description}>{page === "book" ? <BookingPage lang={lang} /> : page === "work-with-us" ? <PartnerApplicationPage lang={lang} /> : page === "business" ? <BusinessPage lang={lang} /> : page === "concierge" ? <ConciergePage lang={lang} /> : page === "help" ? <HelpPage lang={lang} /> : <ContentPage lang={lang} page={page} />}</BaseLayout>
+<BaseLayout lang={lang} active={page} title={title} description={description}>{page === "book" ? <BookingPage lang={lang} /> : partnerContent ? <section class="soft-page help-page"><div class="help-page-heading"><span class="section-marker kiwi-marker">{t.nav["work-with-us"]}</span><h1>{partnerContent.title}</h1><p>{partnerContent.intro}</p><a class="pill-button primary" href={"tel:"+phone}>{phone}</a></div></section> : page === "business" ? <BusinessPage lang={lang} /> : page === "concierge" ? <ConciergePage lang={lang} /> : page === "help" ? <HelpPage lang={lang} /> : <ContentPage lang={lang} page={page} />}</BaseLayout>

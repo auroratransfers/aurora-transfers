@@ -5,18 +5,37 @@ const { appendEvent, reference, validateBooking } = require("../lib/rides.cjs");
 const { vehicles } = require("../src/data/transferRates.json");
 
 const {queue,deliver,sendEmail} = require("../lib/mail.cjs");
+const {phone} = require("../src/data/auroraContact.json");
 const {OWNER} = require("../lib/accounts.cjs");
 
 function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 }
 
-function details(booking, rides, links) {
-  const rows = rides.map((ride,index)=>`<li><strong>${escapeHtml(ride.reference)}</strong>: ${escapeHtml(index===0?booking.pickup:booking.destination)} &rarr; ${escapeHtml(index===0?booking.destination:booking.pickup)}, ${new Date(ride.scheduled_at).toLocaleString("en-GB",{timeZone:"Europe/Zagreb"})}</li>`).join("");
-  const tracking = links.map((link,index)=>`<p><a href="${link}">Track ${rides.length>1?`ride ${index+1}`:"your ride"}</a></p>`).join("");
-  const extras = booking.addons.length ? `<br>Extras: ${escapeHtml(booking.addons.join(", "))}` : "";
-  const quote = booking.quoteAmount != null ? `<br>Published transfer rate: ${booking.quoteAmount} EUR` : "<br>Price on request";
-  return `<h2>Aurora transfer request</h2><p><strong>${escapeHtml(booking.name)}</strong><br>${escapeHtml(booking.email)}<br>${escapeHtml(booking.phone)}</p><ul>${rows}</ul><p>Service: ${escapeHtml(booking.service)}<br>Vehicle: ${escapeHtml(vehicles[booking.vehicleClass].name)}<br>Passengers: ${booking.passengers}${booking.service === "hourly-chauffeur" ? `<br>Hours: ${booking.hourlyHours}` : ""}${booking.flight?`<br>Flight: ${escapeHtml(booking.flight)}`:""}${extras}${quote}</p>${booking.message?`<p>Message: ${escapeHtml(booking.message)}</p>`:""}${tracking}`;
+const receipts = {
+  en: ["Transfer request", "We received your request. Your ride is not yet confirmed. We will contact you about availability and the final price.", "Ride details", "Passengers", "Price on request", "Transfer rate", "Flight", "Message"],
+  hr: ["Upit za transfer", "Primili smo vaš upit. Vožnja još nije potvrđena. Javit ćemo vam se s informacijama o dostupnosti i konačnoj cijeni.", "Detalji vožnje", "Putnici", "Cijena na upit", "Cijena transfera", "Let", "Poruka"],
+  de: ["Transferanfrage", "Ihre Anfrage ist eingegangen. Die Fahrt ist noch nicht bestätigt. Wir melden uns mit der Verfügbarkeit und dem endgültigen Preis.", "Fahrtdetails", "Fahrgäste", "Preis auf Anfrage", "Transferpreis", "Flug", "Nachricht"],
+  fr: ["Demande de transfert", "Nous avons reçu votre demande. Le trajet n’est pas encore confirmé. Nous vous contacterons pour la disponibilité et le prix final.", "Détails du trajet", "Passagers", "Prix sur demande", "Tarif du transfert", "Vol", "Message"]
+};
+
+function receipt(booking, rides, links) {
+  const lang = Object.hasOwn(receipts, booking.language) ? booking.language : "en";
+  const [subject, intro, details, passengers, onRequest, rate, flight, message] = receipts[lang];
+  const legs = rides.map((ride, i) => {
+    const from = escapeHtml(i ? booking.destination : booking.pickup);
+    const to = escapeHtml(i ? booking.pickup : booking.destination);
+    const time = new Date(ride.scheduled_at).toLocaleString(lang, {timeZone:"Europe/Zagreb", dateStyle:"long", timeStyle:"short"});
+    return `<p><strong>${escapeHtml(ride.reference)}</strong><br>${from} &rarr; ${to}<br>${time}<br><a href="${escapeHtml(links[i])}">${details}</a></p>`;
+  }).join("");
+  const price = booking.quoteAmount == null ? onRequest : rate + ": " + booking.quoteAmount + " EUR";
+  const html = `<div style="max-width:560px;color:#241834;font:16px/1.6 Arial,sans-serif"><h2 style="color:#601683">Aurora Private Transfers</h2><p>${intro}</p>${legs}
+    <p>${escapeHtml(vehicles[booking.vehicleClass].name)} · ${passengers}: ${booking.passengers}<br>${price}</p>
+    ${booking.flight ? "<p>"+flight+": "+escapeHtml(booking.flight)+"</p>" : ""}
+    ${booking.message ? "<p>"+message+": "+escapeHtml(booking.message)+"</p>" : ""}
+    <p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p>
+    <a href="https://aurora-transfers.com/${lang}/contact/">Aurora · ${phone}</a></div>`;
+  return { subject: "Aurora · " + subject + " " + rides[0].reference, html };
 }
 
 module.exports = async (req,res) => {
@@ -45,11 +64,10 @@ module.exports = async (req,res) => {
       return {rides,tokens};
     }));
     const links=created.tokens.map((token)=>`https://aurora-transfers.com/track/?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(booking.language)}`);
-    const html=details(booking,created.rides,links);
-    await withDatabase(sql=>deliver(sql));
+    const email=receipt(booking,created.rides,links);
+    await withDatabase(sql=>deliver(sql)).catch(()=>console.error('Owner mail pending'));
     if(booking.email.toLowerCase()!==OWNER) {
-      await sendEmail({to:[booking.email],subject:"Aurora transfer request "+created.rides[0].reference,
-        html:"<p>We received your transfer request. We will confirm the driver, vehicle and final price shortly.</p>"+html},
+      await sendEmail({to:[booking.email],...email},
         "rider-"+created.rides[0].id).catch(error=>console.error("Rider receipt",error.message));
     }
     return res.status(201).json({ok:true,references:created.rides.map((ride)=>ride.reference),trackingUrls:links});

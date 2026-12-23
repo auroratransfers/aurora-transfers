@@ -1,4 +1,5 @@
 ---
+import FormNotice from "./FormNotice.astro";
 import { ArrowRight, Check, ChevronDown, ShieldCheck } from "@lucide/astro";
 import { getPlatformContent } from "../data/platformPages";
 import type { Lang } from "../data/site";
@@ -22,7 +23,7 @@ const content = getPlatformContent(lang).business;
 
     <div class="business-form-surface">
       <div class="business-form-heading"><span><ShieldCheck size={19} /></span><div><h2>{content.form.title}</h2><p>{content.form.intro}</p></div></div>
-      <form data-business-form>
+      <form id="business-inquiry" method="post" data-business-form>
         <input type="hidden" name="language" value={lang} />
         <label><span>{content.form.companyName}</span><input name="companyName" autocomplete="organization" required /></label>
         <label><span>{content.form.contactName}</span><input name="contactName" autocomplete="name" required /></label>
@@ -32,6 +33,7 @@ const content = getPlatformContent(lang).business;
         <label><span>{content.form.monthlyRides}</span><input name="monthlyRides" inputmode="numeric" /></label>
         <label class="business-form-full"><span>{content.form.cities}</span><input name="operatingCities" required /></label>
         <label class="business-form-full"><span>{content.form.message}</span><textarea name="message" rows="5" required></textarea></label>
+        <FormNotice lang={lang} />
         <p class="business-form-error business-form-full" data-business-error hidden></p>
         <button class="pill-button primary business-form-full" type="submit" data-business-submit>{content.form.submit}<ArrowRight size={16} /></button>
       </form>
@@ -41,7 +43,7 @@ const content = getPlatformContent(lang).business;
 
   <section class="business-package-section">
     <div class="section-heading"><div><span class="section-marker pink-marker">{content.tag}</span><h2>{content.statement}</h2></div><p>{content.intro}</p></div>
-    <div class="business-package-grid">{content.packages.map((item) => <article><h3>{item.title}</h3><p>{item.text}</p><a href={`/${lang}/book/`}>{content.form.submit}<ArrowRight size={14} /></a></article>)}</div>
+    <div class="business-package-grid">{content.packages.map((item) => <article><h3>{item.title}</h3><p>{item.text}</p><a href="#business-inquiry">{content.form.submit}<ArrowRight size={14} /></a></article>)}</div>
   </section>
 </section>
 

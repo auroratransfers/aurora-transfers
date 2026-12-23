@@ -57,8 +57,9 @@ async function persist(application) {
 module.exports = async (req, res) => {
   if (!method(req, res, ["POST"])) return;
   try {
-    const application = validatePartnerApplication(body(req));
     const recipient = process.env.PARTNER_TO_EMAIL || process.env.BOOKING_TO_EMAIL || process.env.SITE_EMAIL;
+    if (!recipient || !process.env.RESEND_API_KEY) return res.status(503).json({ok:false, error:"Please contact Aurora directly."});
+    const application = validatePartnerApplication(body(req));
     let created;
     if (databaseConfigured()) created = await persist(application);
     if (!created && !recipient) throw Object.assign(new Error("Partner application service is not configured"), { status: 503 });

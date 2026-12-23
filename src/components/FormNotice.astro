@@ -1,0 +1,16 @@
+---
+import { requestLabels } from "../data/legal";
+import type { Lang } from "../data/site";
+interface Props { lang: Lang; booking?: boolean }
+const { lang, booking } = Astro.props;
+const copy = requestLabels[lang];
+---
+<div class="full business-form-full form-notice">
+  {booking && <div>{copy.notice}</div>}
+  <a href={`/${lang}/privacy/`} target="_blank" rel="noopener">{copy.privacy}</a>
+  {booking && <span> · <a href={`/${lang}/terms/`} target="_blank" rel="noopener">{copy.terms}</a></span>}
+</div>
+<style>
+  .form-notice { grid-column: 1 / -1; font-size: .875rem; line-height: 1.5; }
+  .form-notice a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
