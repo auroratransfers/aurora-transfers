@@ -11,7 +11,7 @@ const { clean } = require("../lib/security.cjs");
 const COMPANY_TYPES = new Set(["hotel", "villa-agency", "travel-agency", "event", "corporate", "yacht-marina", "other"]);
 
 function requestUrl(req) {
-  return new URL(req.url || "/api/platform", "https://aurora-transfers.vercel.app");
+  return new URL(req.url || "/api/platform", "https://aurora-transfers.com");
 }
 
 function publicVehicle(row, pickupLat, pickupLng) {
@@ -104,7 +104,7 @@ async function sendBusinessEmail({ to, subject, html, replyTo }) {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.BUSINESS_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@auroratransfers.com>",
+      from: process.env.BUSINESS_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
       to: [to], reply_to: replyTo, subject, html,
     }),
   });

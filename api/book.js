@@ -44,7 +44,7 @@ module.exports = async (req,res) => {
       await queue(tx,rides[0],"booking_created",booking.name,"",info);
       return {rides,tokens};
     }));
-    const links=created.tokens.map((token)=>`https://aurora-transfers.vercel.app/track/?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(booking.language)}`);
+    const links=created.tokens.map((token)=>`https://aurora-transfers.com/track/?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(booking.language)}`);
     const html=details(booking,created.rides,links);
     await withDatabase(sql=>deliver(sql));
     if(booking.email.toLowerCase()!==OWNER) {

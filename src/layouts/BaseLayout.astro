@@ -55,7 +55,7 @@ const localized = (target: Lang) => Astro.url.pathname === "/" ? (target === "en
           </div>
         </div>
         <nav class="footer-menu" aria-label="Aurora navigation"><a href={`/${lang}/services/`}>{t.nav.services}</a><a href={`/${lang}/routes/`}>{t.nav.routes}</a><a href={`/${lang}/business/`}>{t.nav.business}</a><a href={`/${lang}/concierge/`}>{t.nav.concierge}</a><a href={`/${lang}/help/`}>{t.nav.help}</a><a href={`/${lang}/work-with-us/`}>{t.nav["work-with-us"]}</a><a href={`/${lang}/contact/`}>{t.nav.contact}</a><a href={`/${lang}/book/`}>{t.nav.book}</a></nav>
-        <div class="footer-info"><p>{t.footer}</p>{phone && <a href={"tel:"+phone}>{phone}</a>}<a href="mailto:booking@auroratransfers.com">booking@auroratransfers.com</a></div>
+        <div class="footer-info"><p>{t.footer}</p>{phone && <a href={"tel:"+phone}>{phone}</a>}</div>
       </div>
       <div class="footer-bottom">© {new Date().getFullYear()} Aurora Private Transfers · {ui.country}</div>
     </footer>

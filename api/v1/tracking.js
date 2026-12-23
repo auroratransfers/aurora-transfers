@@ -29,7 +29,7 @@ async function sendPanicEmail({ride,incident,location}){
     method:"POST",
     headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json"},
     body:JSON.stringify({
-      from:process.env.EMERGENCY_FROM_EMAIL||process.env.BOOKING_FROM_EMAIL||"Aurora Transfers <bookings@auroratransfers.com>",
+      from:process.env.EMERGENCY_FROM_EMAIL||process.env.BOOKING_FROM_EMAIL||"Aurora Transfers <bookings@aurora-transfers.com>",
       to:[to],
       subject:`URGENT: Rider panic alert ${ride.reference}`,
       html:`<h2>Rider panic alert</h2><p><strong>${escapeHtml(ride.reference)}</strong><br>${escapeHtml(ride.rider_name)} · ${escapeHtml(ride.rider_phone || "No phone")}</p><p><a href="${escapeHtml(map)}">Open reported location</a><br>Source: ${escapeHtml(location.source)}</p><p>Incident: ${escapeHtml(incident.id)}</p>`,

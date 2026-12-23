@@ -16,7 +16,7 @@ if (!["seed", "clear"].includes(action)) {
     console.log("Aurora demo data is ready.");
     console.log(JSON.stringify(result.counts));
     console.log("Passenger tracking links:");
-    demoTrackingLinks(process.env.PUBLIC_SITE_URL || "https://aurora-transfers.vercel.app").forEach((link) => {
+    demoTrackingLinks(process.env.PUBLIC_SITE_URL || "https://aurora-transfers.com").forEach((link) => {
       console.log(`${link.reference}: ${link.url}`);
     });
   } else if (result.removed) {

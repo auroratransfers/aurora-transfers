@@ -2,20 +2,20 @@
 
 > Private transfer service across Croatia and Central Europe, providing airport, hotel, marina, intercity and private tour transportation.
 
-Primary site: https://aurora-transfers.vercel.app/
+Primary site: https://aurora-transfers.com/
 
 Languages: Croatian, English, German and French.
 
 ## Main sections
 
-- Home: https://aurora-transfers.vercel.app/hr/
-- Services: https://aurora-transfers.vercel.app/hr/services/
-- Destinations: https://aurora-transfers.vercel.app/hr/destinations/
-- Fleet: https://aurora-transfers.vercel.app/hr/fleet/
-- About: https://aurora-transfers.vercel.app/hr/about/
-- Booking: https://aurora-transfers.vercel.app/hr/book/
-- Contact: https://aurora-transfers.vercel.app/hr/contact/
-- Work with us: https://aurora-transfers.vercel.app/hr/work-with-us/
+- Home: https://aurora-transfers.com/hr/
+- Services: https://aurora-transfers.com/hr/services/
+- Destinations: https://aurora-transfers.com/hr/destinations/
+- Fleet: https://aurora-transfers.com/hr/fleet/
+- About: https://aurora-transfers.com/hr/about/
+- Booking: https://aurora-transfers.com/hr/book/
+- Contact: https://aurora-transfers.com/hr/contact/
+- Work with us: https://aurora-transfers.com/hr/work-with-us/
 
 ## Core services
 
@@ -28,5 +28,5 @@ Languages: Croatian, English, German and French.
 
 Professional independent drivers and licensed transport companies can apply through the Work with us page. Applications collect driver qualifications, supported passenger languages, vehicle details, service area, availability and vehicle photos for review.
 
-Full context: https://aurora-transfers.vercel.app/llms-full.txt
-Structured context: https://aurora-transfers.vercel.app/.well-known/agent-context.json
+Full context: https://aurora-transfers.com/llms-full.txt
+Structured context: https://aurora-transfers.com/.well-known/agent-context.json

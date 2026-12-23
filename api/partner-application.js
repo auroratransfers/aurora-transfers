@@ -17,7 +17,7 @@ async function sendEmail({ to, replyTo, subject, html, photos = [] }) {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.PARTNER_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@auroratransfers.com>",
+      from: process.env.PARTNER_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
       to: [to],
       reply_to: replyTo || undefined,
       subject,
