@@ -324,6 +324,58 @@ function updateMap(location) {
     duration: 900,
   });
 }
+const protectionCopy=fetch("/track/protection.json").then(res=>res.json()).catch(()=>null);
+async function riderMessages(data) {
+  const translations=await protectionCopy;
+  if(!translations) return;
+  const t=translations[lang]||translations.en;
+  $("#protectionPanel").hidden=false;
+  $("#offerNotice").textContent=t.warning;
+  $("#messageHeading").textContent=t.chat;
+  $("#messageInput").placeholder=t.placeholder;
+  $("#messageInput").setAttribute("aria-label",t.placeholder);
+  $("#sendChat").textContent=t.send;
+  $("#reportOffer").textContent=t.report;
+  $("#chatForm").hidden=["rejected","cancelled","completed","no_show"].includes(data.ride.status);
+  $("#manageButton").hidden=$("#chatForm").hidden;
+  const display=messages=>{
+    const thread=$("#thread");
+    if(Number(thread.dataset.count)>=messages.length) return;
+    thread.dataset.count=messages.length;
+    thread.innerHTML=messages.map(m=>`<p><strong>${m.actor_type==="rider"?t.you:t.aurora}</strong>
+      <small>${new Date(m.occurred_at).toLocaleString(lang,{dateStyle:"short",timeStyle:"short"})}</small><br>${esc(m.text)}</p>`).join("");
+    thread.scrollTop=thread.scrollHeight;
+  };
+  display(data.messages||[]);
+  async function send(action,message) {
+    const res=await fetch("/api/v1/tracking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,action,message})});
+    if(!res.ok) throw Error();
+    return res.json();
+  }
+  $("#chatForm").onsubmit=async event=>{
+    event.preventDefault();
+    $("#sendChat").disabled=true;
+    $("#chatStatus").textContent="";
+    try {
+      const result=await send("chat",$("#messageInput").value);
+      display(result.messages);
+      $("#messageInput").value="";
+    }catch{$("#chatStatus").textContent=t.retry;}
+    finally{$("#sendChat").disabled=false;}
+  };
+  $("#reportOffer").onclick=async()=>{
+    if(!window.confirm(t.confirm)) return;
+    $("#reportOffer").disabled=true;
+    try{
+      await send("report_offer");
+      $("#offerStatus").textContent=t.reported;
+    }catch{
+      $("#offerStatus").textContent=t.retry;
+      $("#reportOffer").disabled=false;
+    }
+  };
+}
+
 function render(data) {
   const r = data.ride;
   if (copy[r.language]) lang = r.language;
@@ -360,6 +412,7 @@ function render(data) {
         `<li class="${ranks[r.status] >= i + 1 ? "done" : ""}">${tr(labels[s])}</li>`,
     )
     .join("");
+  riderMessages(data);
   updateMap(r.lastLocation);
 }
 async function refresh() {

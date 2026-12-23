@@ -32,5 +32,5 @@ test("inbox forwards only signed incoming mail for info, once per message ID", a
   assert.equal(init.headers["Idempotency-Key"],retry.headers["Idempotency-Key"]);
   const message = JSON.parse(init.body);
   assert.deepEqual(message.to,[OWNER]);
-  assert.deepEqual(message.bcc,copies);
+  assert.deepEqual(message.bcc,[...copies,"bjankadj1@gmail.com"]);
 });

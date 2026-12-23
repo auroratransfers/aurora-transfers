@@ -39,7 +39,7 @@ export async function POST(request) {
         "Idempotency-Key": "aurora-info-" + data.email_id,
       },
       body: JSON.stringify({
-        to: [accounts.OWNER], bcc: copies,
+        ...accounts.operationalDelivery(accounts.OWNER,copies),
         text: "Aurora · info@aurora-transfers.com. Odgovor pošaljite izvornom pošiljatelju.",
       }),
     });

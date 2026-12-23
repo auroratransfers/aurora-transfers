@@ -1,3 +1,4 @@
+const {operationalDelivery} = require("../lib/accounts.cjs");
 const {linkCss, contactLink} = require("../lib/email-links.cjs");
 const crypto = require("crypto");
 const { email: contactEmail } = require("../src/data/auroraContact.json");
@@ -107,7 +108,7 @@ async function sendBusinessEmail({ to, subject, html, replyTo }) {
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.BUSINESS_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
-      to: [to], reply_to: replyTo, subject, html: linkCss + html,
+      ...operationalDelivery(to), reply_to: replyTo, subject, html: linkCss + html,
     }),
   });
   if (!response.ok) throw new Error(`Email delivery failed: ${response.status}`);

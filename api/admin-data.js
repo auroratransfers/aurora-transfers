@@ -1,3 +1,4 @@
+const protection = require("../lib/protection.cjs");
 const { withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
 const { clean, hashToken, randomToken, currentAdmin } = require("../lib/security.cjs");
@@ -93,12 +94,20 @@ async function fleetRows(sql) {
 async function getData(sql, req) {
   const params = query(req);
   const resource = params.get("resource") || "overview";
+  if (resource === "monitoring") {
+    protection.requireSuper(req.admin);
+    return protection.dashboard(sql,params);
+  }
+  if (resource === "messages") {
+    const id=clean(params.get("id"),40);
+    return {messages:await protection.conversation(sql,id)};
+  }
   if (resource === "admins") {
     if(!isSuperAdmin(req.admin)) throw Object.assign(new Error("Super admin only"),{status:403});
-    const [mail]=await sql`select count(*)::int pending from notification_outbox where recipient_id=${OWNER} and channel='email' and status in ('pending','failed','processing')`;
+    const [mail]=await sql`select count(*)::int pending from notification_outbox where ((recipient_type='admin' and recipient_id=${OWNER}) or (recipient_type='rider' and template in ('closure_review','chat_notice'))) and channel='email' and status in ('pending','failed','processing')`;
     const rows = await sql`select email,enabled,is_super_admin from admin_accounts order by email`;
     const admins = rows.map(account=>({email:account.email,enabled:account.enabled,superAdmin:isSuperAdmin(account)}));
-    return {owner:OWNER,admins,pending:mail.pending,mailReady:Boolean(process.env.RESEND_API_KEY && process.env.BOOKING_FROM_EMAIL)};
+    return {me:req.adminEmail,owner:OWNER,admins,pending:mail.pending,mailReady:Boolean(process.env.RESEND_API_KEY && process.env.BOOKING_FROM_EMAIL)};
   }
   if (resource === "overview") {
     const [counts, rides, incidents, drivers] = await Promise.all([
@@ -120,7 +129,8 @@ async function getData(sql, req) {
     ]);
     return { counts: counts[0], rides, incidents, drivers, serverTime: new Date().toISOString() };
   }
-  if (resource === "rides") return { rides: await sql`select r.*,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,v.plate_number from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id order by r.created_at desc,r.id` };
+  if (resource === "rides") return { rides: await sql`select r.*,
+    (select actor_type='rider' from ride_events where ride_id=r.id and event_type='chat_message' order by id desc limit 1) needs_reply,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,v.plate_number from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id order by r.created_at desc,r.id` };
   if (resource === "fleet") return { fleet: await fleetRows(sql), serverTime: new Date().toISOString() };
   if (resource === "drivers") return {
     drivers: await sql`select
@@ -198,21 +208,32 @@ async function getData(sql, req) {
     const id = clean(params.get("id"), 40);
     const [ride] = await sql`select r.*,ri.full_name rider_name,ri.email rider_email,ri.phone rider_phone,d.full_name driver_name,d.phone driver_phone,v.plate_number,v.make vehicle_make,v.model vehicle_model,v.color vehicle_color from rides r join riders ri on ri.id=r.rider_id left join drivers d on d.id=r.driver_id left join vehicles v on v.id=r.vehicle_id where r.id=${id}`;
     if (!ride) throw Object.assign(new Error("Ride not found"), { status: 404 });
+    await appendEvent(sql,id,"ride_viewed","admin",req.adminEmail,null,null);
     const [events, positions, incidents, offers] = await Promise.all([
-      sql`select * from ride_events where ride_id=${id} order by occurred_at desc`,
+      sql`select * from ride_events where ride_id=${id}
+        and event_type not in ('risk_alert','risk_reviewed','review_invited','review_answer','chat_message','ride_viewed','contact_access')
+        order by occurred_at desc`,
       sql`select latitude,longitude,accuracy_m,heading,speed_kph,battery_percent,source,recorded_at from ride_positions where ride_id=${id} order by recorded_at desc limit 300`,
       sql`select * from incidents where ride_id=${id} order by created_at desc limit 100`,
       sql`select o.*,d.full_name driver_name,v.plate_number
           from dispatch_offers o join drivers d on d.id=o.driver_id left join vehicles v on v.id=o.vehicle_id
           where o.ride_id=${id} order by o.offered_at desc limit 100`,
     ]);
-    return { ride, events, positions, incidents, offers };
+    return { ride, events, positions, incidents, offers, messages:await protection.conversation(sql,id), canContact:isSuperAdmin(req.admin)||!protection.closed.has(ride.status) };
   }
   throw Object.assign(new Error("Unknown resource"), { status: 400 });
 }
 
 async function postAction(sql, req) {
   const data = body(req); const action = clean(data.action, 50);
+  if (action==="team_email") return require("../lib/mail.cjs").sendTeamMail(sql,req.admin,data);
+  if (action==="contact") return protection.contact(sql,req.admin,data);
+  if (action==="chat") return protection.chat(sql,clean(data.rideId,40),req.adminEmail,data.message);
+  if (action==="review_alert") {
+    protection.requireSuper(req.admin);
+    return protection.markReviewed(sql,req.adminEmail,data);
+  }
+  if (["set_price","create_device_token"].includes(action)) protection.requireSuper(req.admin);
   if (["save_admin","disable_admin"].includes(action)) return manage(sql,req.admin,data);
   if (action==="retry_mail") {
     if (!isSuperAdmin(req.admin)) throw Object.assign(new Error("Super admin only"),{status:403});
@@ -302,10 +323,15 @@ async function postAction(sql, req) {
     return { ride };
   }
   if (action === "set_price") {
-    const price=Number(data.price); if (!Number.isFinite(price) || price < 0) throw Object.assign(new Error("Invalid price"), { status:400 });
-    const [ride]=await sql`update rides set quoted_price=${price},currency=${clean(data.currency||"EUR",3).toUpperCase()},updated_at=now() where id=${clean(data.rideId,40)} returning *`;
-    if (!ride) throw Object.assign(new Error("Ride not found"), { status:404 });
-    await appendEvent(sql,ride.id,"price_set","admin",req.adminEmail,ride.status,ride.status,{price,currency:ride.currency}); return {ride};
+    const price=Number(data.price);
+    if (!/^\d{1,8}(\.\d{1,2})?$/.test(String(data.price))) throw Object.assign(new Error("Invalid price"), {status:400});
+    return sql.begin(async tx=>{
+      const [ride]=await tx`update rides set quoted_price=${price},currency='EUR',updated_at=now()
+        where id=${clean(data.rideId,40)} and status not in ('rejected','cancelled','completed','no_show') returning *`;
+      if (!ride) throw Object.assign(new Error("Ride unavailable"), {status:409});
+      await appendEvent(tx,ride.id,"price_set","admin",req.adminEmail,ride.status,ride.status,{price,currency:ride.currency});
+      return {ride};
+    });
   }
   if (action === "set_partner_application_status") {
     const applicationId=clean(data.applicationId,40), status=clean(data.status,30);
@@ -356,6 +382,6 @@ module.exports = async (req,res) => {
     req.adminEmail=req.admin?.email;
     if(!req.adminEmail) return res.status(401).json({ok:false,error:"Authentication required"});
     const result=await withDatabase((sql)=>req.method === "GET" ? getData(sql,req) : postAction(sql,req));
-    return res.status(200).json({ok:true,...result});
+    return res.status(200).json({ok:true,...protection.redact(result)});
   } catch(error) { return fail(res,error); }
 };

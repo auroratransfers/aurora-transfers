@@ -27,7 +27,7 @@
       <div>
         <span class="eyebrow">Private workspace</span>
         <h1>Dispatch starts here.</h1>
-        <p>Live fleet, bookings, safety and dispatch in one secured workspace.</p>
+        <p>Access to bookings, contact actions, messages and ride changes is logged for safety and fraud prevention. Calls are not recorded.</p>
       </div>
       <label for="loginEmail">Email</label>
       <input id="loginEmail" type="email" autocomplete="username" required>
@@ -55,6 +55,7 @@
         <button class="nav-item" type="button" data-view="business"><span>08</span>Business enquiries</button>
         <button class="nav-item" type="button" data-view="partners"><span>09</span>Partner applications</button>
         <button class="nav-item" type="button" data-view="admins" hidden><span>10</span>Admins</button>
+        <button class="nav-item" type="button" data-view="monitoring" hidden><span>11</span>Fraud prevention</button>
       </nav>
       <div class="sidebar-foot">
         <span class="system-dot"></span><span>Operations online</span>
@@ -189,21 +190,63 @@
         <div class="view-intro"><div><span class="eyebrow pink">Driver network</span><h2>Partner applications</h2><p>Review drivers and transport companies that applied through Work with us.</p></div></div>
         <div class="partner-application-list" id="partnerApplicationList"></div>
       </section>
+      <section class="view" id="monitoringView" hidden>
+        <div class="view-intro"><div><span class="eyebrow pink">Super admin</span><h2>Activity monitoring</h2>
+        <p>Call clicks are not completed calls. Flags require manual review.</p></div>
+        <div class="audit-actions" aria-label="Statistics period">
+          <button data-days="1" aria-pressed="false">24h</button><button data-days="7" aria-pressed="false">7d</button>
+          <button data-days="30" aria-pressed="true">30d</button><button data-days="90" aria-pressed="false">90d</button>
+        </div></div>
+        <section class="panel"><h3>Pending reviews · All dates</h3><div id="auditAlerts"></div></section>
+        <section class="panel"><h3>Administrator activity</h3><p>Cancel rate: rides cancelled after contact divided by unique rides contacted in the period.</p>
+          <div id="auditStats"></div></section>
+        <section class="panel"><h3>Activity log</h3>
+          <div class="audit-actions"><strong id="auditWho"></strong><button id="auditReset" data-actor="" hidden>Clear filter</button></div>
+          <div id="auditLog"></div>
+          <div class="audit-actions"><button id="auditPrev">Newer</button><button id="auditNext">Older</button></div>
+        </section>
+      </section>
       <section class="view" id="adminsView" hidden>
-        <h2>Administrators</h2>
-        <form id="accountForm" class="dialog-form panel">
-          <label>Administrator email<input name="email" type="email" required autocomplete="off"></label>
-          <label>Password (14–128 characters)<input name="password" type="password" minlength="14" maxlength="128" required autocomplete="new-password"></label>
-          <button class="primary-button">Add administrator / reset access</button>
-        </form>
-        <div id="accountList"></div>
-        <section class="panel dialog-form"><h3>Booking alerts</h3><p id="mailStatus"></p>
+        <div class="account-heading"><div><span class="eyebrow" id="adminTotal"></span><h2>Team access</h2></div>
+          <div class="account-tools"><button class="secondary-button" id="emailAll"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email all</button>
+          <button class="primary-button compact" id="addAdmin"><svg aria-hidden="true"><use href="#i-user-plus"/></svg>Add admin</button></div>
+        </div>
+        <div class="panel" id="accountList"></div>
+        <section class="panel account-heading"><div><h3>Booking alerts</h3><p id="mailStatus"></p></div>
           <button id="retryMail" class="secondary-button" type="button">Retry pending emails</button>
         </section>
       </section>
     </main>
   </div>
 
+  <!-- Lucide icons from @lucide/astro -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+    <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-user-round-minus" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M22 19h-6"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  </svg>
+  <dialog id="accountDialog" class="team-modal">
+    <form id="accountForm" class="dialog-form">
+      <div class="dialog-head"><h2 id="accountTitle">Add admin</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <label>Email<input name="email" type="email" required autocomplete="off" placeholder="name@example.com"></label>
+      <label>Password<input name="password" type="password" minlength="14" maxlength="128" required autocomplete="new-password" placeholder="14–128 characters"></label>
+      <p role="alert" id="accountError"></p>
+      <button id="accountSave" class="primary-button compact">Add admin</button>
+    </form>
+  </dialog>
+  <dialog id="teamDialog" class="team-modal">
+    <form id="teamForm" class="dialog-form">
+      <div class="dialog-head"><h2>Team email</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div><span class="eyebrow">To</span><p id="teamRecipients"></p></div>
+      <label>Subject<input name="subject" required maxlength="140"></label>
+      <label>Message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+      <p role="alert" id="teamError"></p>
+      <button class="primary-button" id="teamSend"><svg aria-hidden="true"><use href="#i-send"/></svg>Send email</button>
+    </form>
+  </dialog>
   <dialog id="rideDialog" class="drawer"><div id="rideDetail"></div></dialog>
 
   <dialog id="driverDialog">
@@ -247,5 +290,6 @@
     crossorigin=""
   ></script>
   <script src="/admin/admin.js" defer></script>
+  <script src="/admin/monitoring.js" defer></script>
 </body>
 </html>

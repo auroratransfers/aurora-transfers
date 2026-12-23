@@ -27,6 +27,15 @@
       <article class="driver-panel"><span class="eyebrow pink" data-i18n="yourDriver">Your driver</span><div id="driverDetails" class="driver-empty">Driver and vehicle will appear after confirmation.</div></article>
     </section>
     <section class="progress-panel"><div class="panel-head"><div><span class="eyebrow kiwi" data-i18n="progress">Ride progress</span><h2 id="progressTitle">Request received</h2></div><span id="lastUpdate"></span></div><ol id="progressSteps"></ol></section>
+    <section class="progress-panel" id="protectionPanel" hidden>
+      <h2 id="messageHeading"></h2>
+      <div id="thread" aria-live="polite"></div>
+      <form id="chatForm"><textarea id="messageInput" maxlength="1000" required></textarea>
+        <button class="primary" id="sendChat" type="submit"></button></form>
+      <p id="chatStatus" role="status"></p>
+      <p id="offerNotice"></p><button id="reportOffer" type="button"></button>
+      <p id="offerStatus" role="status"></p>
+    </section>
     <footer class="ride-actions"><button id="panicButton" class="panic-button" type="button" data-i18n="panic">Panic</button><button id="manageButton" type="button" data-i18n="manage">Manage booking</button><button id="reportButton" type="button" data-i18n="report">Report a problem</button><a id="callAurora" hidden style="display:none" data-i18n="call">Call Aurora</a></footer>
   </main>
   <dialog id="reportDialog"><form id="reportForm"><div><span class="eyebrow pink" data-i18n="support">Safety support</span><button type="button" id="closeReport" aria-label="Close" data-i18n-aria="close">&times;</button></div><h2 data-i18n="tellUs">Tell us what happened</h2><textarea id="reportMessage" required maxlength="1000"></textarea><button class="primary" type="submit" data-i18n="send">Send report</button><p id="reportResult"></p></form></dialog>

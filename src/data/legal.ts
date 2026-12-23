@@ -10,6 +10,7 @@ export const requestLabels = {
 export const legal = {
   hr: {
     privacy: [
+      ["Sigurnost rezervacije","Bilježimo pristup kontaktima putnika, klikove za poziv, poruke i odgovore o otkazivanju. Radi sprječavanja zlouporabe ovlaštene osobe mogu usporediti vrijeme i rutu otkazane vožnje s dostupnim podacima o lokaciji službenih vozila. Ne snimamo razgovore."],
       ["Vaši podaci", "Za ponudu i organizaciju prijevoza koristimo ime, e-poštu, telefon, rutu, termine, broj putnika, vozilo i detalje koje dodate, primjerice broj leta. Bez obveznih podataka ne možemo obraditi zahtjev. Ne upisujte zdravstvene podatke ni podatke kartice. Ako rezervirate za drugu osobu, obavijestite je o ovoj politici."],
       ["Svrhe i pravne osnove", "Podatke koristimo za radnje na vaš zahtjev prije sklapanja ugovora i izvršenje ugovora. Zakonske obveze obuhvaćaju račune i prigovore. Zbog legitimnih interesa odgovaranja na poslovne upite, sigurnosti, sprječavanja zlouporabe i rješavanja sporova bilježimo komunikaciju, tehničke zapise, promjene statusa i incidente. O rezervacijama odlučuje naš tim."],
       ["Lokacija i privatna poveznica", "Poveznica daje pristup statusu vožnje. Ne dijelite je. Kod sigurnosne prijave možete dopustiti jednokratno slanje lokacije. Privolu možete povući u postavkama uređaja bez utjecaja na prethodnu obradu. Ako lokacija nije dostupna, uz prijavu se može spremiti posljednji poznati položaj vozila. Prijava ne poziva hitne službe."],
@@ -25,6 +26,7 @@ export const legal = {
   },
   en: {
     privacy: [
+      ["Booking safety","We log access to passenger contact details, call clicks, messages and cancellation responses. To prevent misuse, authorised staff may compare cancelled journeys with available fleet location data around the scheduled time. We do not record calls."],
       ["Your information", "We use your name, email, phone, route, times, party size, vehicle choice and optional details such as flight number to quote and arrange travel. Required details are necessary to process requests. Do not enter medical or card details. Tell any passenger you book for about this notice."],
       ["Purposes and legal bases", "We act on your request before a contract and to perform the contract. Legal obligations cover invoices and complaints. We keep messages, technical logs, status changes and incident reports for our legitimate interests in answering business enquiries, safety, preventing abuse and handling disputes. People decide on bookings."],
       ["Location and private link", "Your link gives access to ride status. Keep it private. You can consent to sharing your location once with a safety report. Withdraw permission in device settings without affecting prior processing. If unavailable, the last known vehicle position may be recorded instead. Reporting does not call emergency services."],
@@ -40,6 +42,7 @@ export const legal = {
   },
   de: {
     privacy: [
+      ["Sicherheit der Buchung","Wir protokollieren Zugriffe auf Kontaktdaten, Anrufklicks, Nachrichten und Antworten zu Stornierungen. Zum Schutz vor Missbrauch können Befugte stornierte Fahrten mit verfügbaren Standortdaten der Flotte zur geplanten Zeit abgleichen. Anrufe werden nicht aufgezeichnet."],
       ["Ihre Daten", "Für Angebot und Fahrt benötigen wir Name, E-Mail, Telefon, Strecke, Zeiten, Personenzahl und Fahrzeugwahl. Angaben wie die Flugnummer sind freiwillig. Ohne Pflichtangaben ist die Bearbeitung nicht möglich. Geben Sie keine Gesundheits- oder Kartendaten ein. Informieren Sie Mitreisende über diesen Hinweis."],
       ["Zwecke und Rechtsgrundlagen", "Wir bearbeiten Anfragen zur Vertragsanbahnung und Vertragserfüllung sowie Rechnungen und Beschwerden aufgrund gesetzlicher Pflichten. Unser berechtigtes Interesse an der Bearbeitung geschäftlicher Anfragen, Sicherheit, Missbrauchsschutz und Streitklärung begründet die Speicherung von Nachrichten, technischen Protokollen, Statusänderungen und Vorfällen. Unser Team entscheidet über Buchungen."],
       ["Standort und privater Link", "Ihr Link zeigt den Fahrtstatus. Geben Sie ihn nicht weiter. Bei einer Sicherheitsmeldung können Sie der einmaligen Standortübermittlung zustimmen. Der Widerruf in den Geräteeinstellungen gilt für die Zukunft. Ist kein Standort verfügbar, kann die letzte bekannte Fahrzeugposition gespeichert werden. Eine Meldung löst keinen Notruf aus."],
@@ -55,6 +58,7 @@ export const legal = {
   },
   fr: {
     privacy: [
+      ["Sécurité des réservations","Nous enregistrons les accès aux coordonnées, les clics d’appel, les messages et les réponses aux annulations. Pour prévenir les abus, le personnel habilité peut comparer les trajets annulés aux positions disponibles des véhicules autour de l’heure prévue. Les appels ne sont pas enregistrés."],
       ["Vos données", "Pour établir un devis et organiser le trajet, nous utilisons nom, e-mail, téléphone, itinéraire, horaires, nombre de passagers, véhicule et précisions facultatives comme le numéro de vol. Les champs obligatoires sont nécessaires au traitement. Ne saisissez aucune donnée médicale ou bancaire. Informez les personnes pour lesquelles vous réservez."],
       ["Finalités et bases légales", "Nous traitons vos demandes précontractuelles et exécutons le contrat. La facturation et les réclamations relèvent de nos obligations légales. Notre intérêt légitime à répondre aux demandes professionnelles, assurer la sécurité, prévenir les abus et régler les litiges justifie la conservation des messages, journaux techniques, changements de statut et incidents. Notre équipe décide des réservations."],
       ["Position et lien privé", "Le lien donne accès au statut du trajet. Gardez-le confidentiel. Lors d’une alerte, vous pouvez consentir à un partage ponctuel de votre position. Retirez cette autorisation dans les réglages sans effet rétroactif. À défaut, la dernière position connue du véhicule peut être enregistrée. Le signalement ne contacte pas les secours."],

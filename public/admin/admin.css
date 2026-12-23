@@ -2263,8 +2263,54 @@ dialog::backdrop {
   }
 }
 
-#accountList .panel { padding: 16px; overflow-wrap:anywhere; flex-wrap:wrap; }
+
 #adminsView { display:grid; gap:16px; }
 #adminsView[hidden], #reasonLabel[hidden], [data-view=admins][hidden] { display:none; }
 #reasonLabel { grid-column:1/-1; }
 .timeline-item p { overflow-wrap:anywhere; }
+[hidden] {display:none!important}
+#monitoringView .panel {margin:16px 0;padding:18px;overflow-wrap:anywhere}
+#monitoringView p,.contact-disclosure,.audit-item small,.audit-thread small {font-size:.8rem;line-height:1.5;color:var(--muted)}
+.audit-actions,.audit-item form,#rideChat {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.audit-actions button {border:0;border-radius:var(--radius);padding:10px 14px;background:var(--purple-soft);color:var(--purple-dark);font-weight:700;cursor:pointer;font-size:.84rem}
+.audit-actions button[aria-pressed=true],.audit-actions button:hover {color:white;background:var(--purple)}
+.audit-actions button:disabled {opacity:.45}
+.audit-row,.audit-item {padding:15px 0;border-top:1px solid var(--line)}
+.audit-row button {overflow-wrap:anywhere}
+.audit-row button[aria-pressed=true] {text-decoration:underline}
+.audit-row dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:12px;margin:14px 0 0}
+.audit-row dt {color:var(--muted);font-size:.72rem}
+.audit-row dd {margin:4px 0;font-size:1.1rem;font-weight:700}
+.risk-rate,#contactError,#auditAlerts strong {color:var(--red)}
+.audit-item {display:grid;gap:8px;font-size:.86rem}
+.audit-item small {display:block}
+.audit-item p {margin:4px 0}
+.audit-item input,#rideChat textarea {font:inherit;font-size:16px;flex:1;min-width:130px;max-width:100%;padding:10px;border:1px solid var(--line-strong);border-radius:var(--radius)}
+.audit-thread {max-height:260px;overflow:auto;overflow-wrap:anywhere}
+.audit-thread p {padding:10px;background:var(--surface);border-radius:var(--radius);font-size:.86rem;line-height:1.6}
+.audit-thread small {margin-left:6px}
+.detail-item strong {overflow-wrap:anywhere}
+@media(min-width:860px){.audit-item {grid-template-columns:minmax(190px,1fr) 2fr}.audit-item form{grid-column:2;margin:0}}
+.sidebar nav {overflow-y:auto;min-height:0}
+#adminsView {max-width:920px;margin:0 auto}
+.account-heading,.account-row,.account-tools,.account-name,.account-tools button,.team-modal button {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.account-heading,.account-row {justify-content:space-between;gap:14px}
+.account-heading h2 {font-size:1.2rem;margin:5px 0 0}
+.account-heading h3 {font-size:.95rem;margin:0}
+#mailStatus,.account-name small {display:block;font-size:.76rem;color:var(--muted);margin:4px 0 0}
+.account-row {padding:15px 0}
+.account-row+.account-row {border-top:1px solid var(--line)}
+#accountList {padding:0 18px}
+.account-avatar {display:grid;place-items:center;width:36px;height:36px;border-radius:var(--radius);background:var(--purple-soft);color:var(--purple);font-weight:800;font-size:.75rem;flex:none}
+.account-name {gap:12px;flex-wrap:nowrap;font-size:.875rem;overflow-wrap:anywhere}
+.account-tools svg,.team-modal svg {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.team-modal {width:min(92%,440px)}
+#accountDialog {width:min(92%,370px)}
+.team-modal button {justify-content:center}
+.team-modal .dialog-form {gap:12px;padding:20px}
+.team-modal .dialog-form input {min-height:40px;padding:8px 11px}
+.team-modal textarea {resize:vertical;min-height:100px;border-radius:var(--radius);padding:10px;font:inherit;font-size:16px;border:1px solid var(--line-strong)}
+.team-modal p {font-size:.82rem;overflow-wrap:anywhere}
+.team-modal [role=alert] {color:var(--red)}
+.team-modal [role=alert]:empty {display:none}
+@media(min-width:720px){.team-modal .dialog-form input,.team-modal textarea {font-size:.875rem}}

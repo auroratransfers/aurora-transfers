@@ -1,3 +1,4 @@
+const {operationalDelivery} = require("../lib/accounts.cjs");
 const {linkCss, contactLink} = require("../lib/email-links.cjs");
 const crypto = require("crypto");
 const { databaseConfigured, ensureSchema, withDatabase } = require("../lib/db.cjs");
@@ -12,14 +13,14 @@ function reference(id = crypto.randomUUID()) {
   return `PARTNER-${String(id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
-async function sendEmail({ to, replyTo, subject, html, photos = [] }) {
+async function sendEmail({ to, replyTo, subject, html, internal = false, photos = [] }) {
   if (!process.env.RESEND_API_KEY || !to) return false;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.PARTNER_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
-      to: [to],
+      ...(internal ? operationalDelivery(to) : {to:[to]}),
       reply_to: replyTo || undefined,
       subject,
       html: linkCss + html,
@@ -68,12 +69,12 @@ module.exports = async (req, res) => {
     const html = details(application, applicationReference);
     if (created) {
       await Promise.allSettled([
-        sendEmail({ to: recipient, replyTo: application.email, subject: `Aurora partner application: ${applicationReference}`, html, photos: application.photos }),
+        sendEmail({ internal:true, to: recipient, replyTo: application.email, subject: `Aurora partner application: ${applicationReference}`, html, photos: application.photos }),
         sendEmail({ to: application.email, replyTo: recipient, subject: `Aurora partner application received: ${applicationReference}`, html: `<p>Dear ${escapeHtml(application.fullName)},</p><p>Thank you for applying to partner with Aurora. Our team will review your details and contact you with the next steps.</p>` }),
       ]);
       return res.status(201).json({ ok: true, persisted: true, reference: applicationReference });
     }
-    const sent = await sendEmail({ to: recipient, replyTo: application.email, subject: `Aurora partner application: ${applicationReference}`, html, photos: application.photos });
+    const sent = await sendEmail({ internal:true, to: recipient, replyTo: application.email, subject: `Aurora partner application: ${applicationReference}`, html, photos: application.photos });
     if (!sent) throw Object.assign(new Error("Partner application service is not configured"), { status: 503 });
     return res.status(202).json({ ok: true, persisted: false, reference: applicationReference });
   } catch (error) {

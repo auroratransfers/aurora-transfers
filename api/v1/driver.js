@@ -53,6 +53,7 @@ module.exports = async (req,res) => {
           const [offer]=await tx`select * from dispatch_offers where id=${offerId} and driver_id=${device.driver_id} for update`;
           if(!offer || offer.status!=="offered" || new Date(offer.expires_at)<=new Date()) throw Object.assign(new Error("Dispatch offer is no longer available"),{status:409});
           if(action==="reject_offer"){
+            if(!clean(data.reason,500)) throw Object.assign(new Error("Rejection reason required"),{status:400});
             await tx`update dispatch_offers set status='rejected',responded_at=now() where id=${offer.id}`;
             const [ride]=await tx`select r.*,d.full_name driver_name from rides r join drivers d on d.id=${device.driver_id} where r.id=${offer.ride_id}`;
             const reason=clean(data.reason,500);
@@ -84,6 +85,7 @@ module.exports = async (req,res) => {
       return {ride:updated};
     });
     if(result.offer?.status==="rejected") await withDatabase(sql=>require("../../lib/mail.cjs").deliver(sql));
+    for(const ride of result.rides || [result.ride]) if(ride) delete ride.tracking_token_hash;
     return res.status(200).json({ok:true,...result});
   } catch(error){ return fail(res,error); }
 };

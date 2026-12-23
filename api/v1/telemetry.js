@@ -2,7 +2,7 @@ const { authenticateDevice } = require("../../lib/device-auth.cjs");
 const { withDatabase } = require("../../lib/db.cjs");
 const { body, fail, method } = require("../../lib/http.cjs");
 const { clean } = require("../../lib/security.cjs");
-const { haversineMeters } = require("../../lib/rides.cjs");
+const { checkPosition } = require("../../lib/protection.cjs");
 
 function number(value,min,max,name,optional=false){
   if(optional && (value==null || value==="")) return null;
@@ -41,17 +41,10 @@ module.exports=async(req,res)=>{
         await sql`update rides set last_lat=${latitude},last_lng=${longitude},last_heading=${number(data.heading,0,360,"heading",true)},last_speed_kph=${number(data.speedKph,0,400,"speed",true)},last_location_at=${recordedAt.toISOString()},updated_at=now()
           where id=${ride.id} and (last_location_at is null or last_location_at<=${recordedAt.toISOString()})`;
       }
-      if(!ride && (device.vehicle_id||device.driver_id)){
-        const cancelled=await sql`select * from rides where status='cancelled' and cancelled_at>now()-interval '8 hours'
-          and ((${device.vehicle_id}::uuid is not null and vehicle_id=${device.vehicle_id}) or (${device.driver_id}::uuid is not null and driver_id=${device.driver_id})) order by cancelled_at desc limit 5`;
-        for(const candidate of cancelled){
-          const pickupDistance=haversineMeters(latitude,longitude,candidate.pickup_lat,candidate.pickup_lng);
-          const destinationDistance=haversineMeters(latitude,longitude,candidate.destination_lat,candidate.destination_lng);
-          if((pickupDistance!=null&&pickupDistance<300)||(destinationDistance!=null&&destinationDistance<500)){
-            await sql`insert into incidents(ride_id,type,severity,title,details) select ${candidate.id},'possible_off_platform_ride','high','Possible off-platform movement',${sql.json({deviceId:device.id,pickupDistance,destinationDistance})} where not exists(select 1 from incidents where ride_id=${candidate.id} and type='possible_off_platform_ride' and created_at>now()-interval '8 hours')`;
-          }
-        }
-      }
+      if(rows.length) await checkPosition(sql,{
+        vehicle:device.vehicle_id||ride?.vehicle_id,latitude,longitude,recordedAt,
+        accuracy:number(data.accuracyM,0,10000,"accuracy",true)
+      });
       return {accepted:true,rideId:ride?.id||null,duplicate:rows.length===0};
     });
     return res.status(202).json({ok:true,...result});

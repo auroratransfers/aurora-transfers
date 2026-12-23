@@ -54,11 +54,11 @@ test("rejection and cancellation require reasons and cannot be reversed",async()
     assert.equal(canTransition(toStatus,"confirmed"),false);
   }
 });
-test("only booking, rejection and cancellation alerts go to owner",async()=>{
+test("booking, rejection, cancellation and risk alerts use the operations outbox",async()=>{
   const rows=[];
   const tx=(_, ...values)=>rows.push(values);
   tx.json=x=>x;
-  for(const event of ["booking_created","dispatch_offer_rejected","rejected","request_cancel","cancelled"]){
+  for(const event of ["booking_created","dispatch_offer_rejected","rejected","request_cancel","cancelled","risk_alert"]){
     await queue(tx,{id:"894a6979-795a-4489-8ccf-c40ef230a818",reference:"TEST",scheduled_at:new Date()},event,"actor","Reason <example>");
     const row=rows.at(-1);
     assert.equal(row[1],OWNER);
@@ -68,5 +68,5 @@ test("only booking, rejection and cancellation alerts go to owner",async()=>{
     assert.ok(!row[3].html.includes("/track/"));
   }
   for(const event of ["confirmed","accepted","assigned","completed"]) await assert.rejects(queue(tx,{},event));
-  assert.equal(rows.length,5);
+  assert.equal(rows.length,6);
 });
