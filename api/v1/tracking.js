@@ -1,3 +1,4 @@
+const {linkCss, linkStyle, contactLink} = require("../../lib/email-links.cjs");
 const { withDatabase } = require("../../lib/db.cjs");
 const { body, fail, method } = require("../../lib/http.cjs");
 const { clean, hashToken } = require("../../lib/security.cjs");
@@ -32,7 +33,7 @@ async function sendPanicEmail({ride,incident,location}){
       from:process.env.EMERGENCY_FROM_EMAIL||process.env.BOOKING_FROM_EMAIL||"Aurora Transfers <bookings@aurora-transfers.com>",
       to:[to],
       subject:`URGENT: Rider panic alert ${ride.reference}`,
-      html:`<h2>Rider panic alert</h2><p><strong>${escapeHtml(ride.reference)}</strong><br>${escapeHtml(ride.rider_name)} · ${escapeHtml(ride.rider_phone || "No phone")}</p><p><a href="${escapeHtml(map)}">Open reported location</a><br>Source: ${escapeHtml(location.source)}</p><p>Incident: ${escapeHtml(incident.id)}</p>`,
+      html:`${linkCss}<h2>Rider panic alert</h2><p><strong>${escapeHtml(ride.reference)}</strong><br>${escapeHtml(ride.rider_name)} · ${contactLink(ride.rider_phone || "No phone","phone")}</p><p>${location.latitude==null ? "Location unavailable" : `<a href="${escapeHtml(map)}" style="${linkStyle}">Open reported location</a>`}<br>Source: ${escapeHtml(location.source)}</p><p>Incident: ${escapeHtml(incident.id)}</p>`,
     }),
   });
   return response.ok;

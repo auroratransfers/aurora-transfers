@@ -1,3 +1,4 @@
+const {linkCss, contactLink} = require("../lib/email-links.cjs");
 const crypto = require("crypto");
 const { email: contactEmail } = require("../src/data/auroraContact.json");
 const { databaseConfigured, withDatabase } = require("../lib/db.cjs");
@@ -106,7 +107,7 @@ async function sendBusinessEmail({ to, subject, html, replyTo }) {
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.BUSINESS_FROM_EMAIL || process.env.BOOKING_FROM_EMAIL || "Aurora Transfers <bookings@aurora-transfers.com>",
-      to: [to], reply_to: replyTo, subject, html,
+      to: [to], reply_to: replyTo, subject, html: linkCss + html,
     }),
   });
   if (!response.ok) throw new Error(`Email delivery failed: ${response.status}`);
@@ -117,7 +118,7 @@ async function businessInquiry(req, res) {
   if (!method(req, res, ["POST"])) return;
   const inquiry = validateBusiness(body(req));
   const id = businessReference();
-  const html = `<h2>New Aurora business inquiry ${escapeHtml(id)}</h2><p><strong>${escapeHtml(inquiry.companyName)}</strong><br>${escapeHtml(inquiry.contactName)}<br>${escapeHtml(inquiry.email)}${inquiry.phone ? `<br>${escapeHtml(inquiry.phone)}` : ""}</p><p>Type: ${escapeHtml(inquiry.companyType)}<br>Operating cities: ${escapeHtml(inquiry.operatingCities || "Not provided")}<br>Expected monthly rides: ${escapeHtml(inquiry.monthlyRides || "Not provided")}</p><p>${escapeHtml(inquiry.message)}</p>`;
+  const html = `<h2>New Aurora business inquiry ${escapeHtml(id)}</h2><p><strong>${escapeHtml(inquiry.companyName)}</strong><br>${escapeHtml(inquiry.contactName)}<br>${contactLink(inquiry.email,"email")}${inquiry.phone ? `<br>${contactLink(inquiry.phone,"phone")}` : ""}</p><p>Type: ${escapeHtml(inquiry.companyType)}<br>Operating cities: ${escapeHtml(inquiry.operatingCities || "Not provided")}<br>Expected monthly rides: ${escapeHtml(inquiry.monthlyRides || "Not provided")}</p><p>${escapeHtml(inquiry.message)}</p>`;
   if (databaseConfigured()) {
     await withDatabase((sql) => sql`insert into business_inquiries(reference,language,company_name,contact_name,email,phone,company_type,operating_cities,monthly_rides,message)
       values(${id},${inquiry.language},${inquiry.companyName},${inquiry.contactName},${inquiry.email},${inquiry.phone || null},${inquiry.companyType},${inquiry.operatingCities || null},${inquiry.monthlyRides || null},${inquiry.message})`);
@@ -159,7 +160,7 @@ module.exports = async (req, res) => {
         to: contactEmail,
         replyTo: item.email,
         subject: "Aurora kontakt · " + ref,
-        html: `<h2>Aurora · ${ref}</h2><p>${escapeHtml(item.contactName)}<br>${escapeHtml(item.email)}</p><p>${escapeHtml(item.operatingCities)}</p><p>${escapeHtml(item.message)}</p>`,
+        html: `<h2>Aurora · ${ref}</h2><p>${escapeHtml(item.contactName)}<br>${contactLink(item.email,"email")}</p><p>${escapeHtml(item.operatingCities)}</p><p>${escapeHtml(item.message)}</p>`,
       }).catch(() => false);
       if (!emailed) console.error("Contact saved but email not sent", ref);
       return res.status(201).json({ok:true,persisted:true,emailed});

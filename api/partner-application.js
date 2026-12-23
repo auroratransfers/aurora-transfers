@@ -1,3 +1,4 @@
+const {linkCss, contactLink} = require("../lib/email-links.cjs");
 const crypto = require("crypto");
 const { databaseConfigured, ensureSchema, withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
@@ -21,7 +22,7 @@ async function sendEmail({ to, replyTo, subject, html, photos = [] }) {
       to: [to],
       reply_to: replyTo || undefined,
       subject,
-      html,
+      html: linkCss + html,
       ...(photos.length ? { attachments: photos.map((photo) => ({ filename: photo.name, content: photo.data })) } : {}),
     }),
   });
@@ -29,13 +30,13 @@ async function sendEmail({ to, replyTo, subject, html, photos = [] }) {
   return true;
 }
 
-function item(label, value) {
-  return `<tr><th style="padding:7px 12px 7px 0;text-align:left;vertical-align:top;color:#514a57">${escapeHtml(label)}</th><td style="padding:7px 0">${escapeHtml(value || "-")}</td></tr>`;
+function item(label, value, kind) {
+  return `<tr><th style="padding:7px 12px 7px 0;text-align:left;vertical-align:top;color:#514a57">${escapeHtml(label)}</th><td style="padding:7px 0">${contactLink(value || "-", kind)}</td></tr>`;
 }
 
 function details(application, applicationReference) {
   return `<h2>Aurora partner application ${escapeHtml(applicationReference)}</h2>
-  <h3>Applicant</h3><table>${item("Type", application.applicantType)}${item("Name", application.fullName)}${item("Company", application.companyName)}${item("Email", application.email)}${item("Phone", application.phone)}${item("Country", application.country)}${item("Base city", application.baseCity)}</table>
+  <h3>Applicant</h3><table>${item("Type", application.applicantType)}${item("Name", application.fullName)}${item("Company", application.companyName)}${item("Email", application.email, "email")}${item("Phone", application.phone, "phone")}${item("Country", application.country)}${item("Base city", application.baseCity)}</table>
   <h3>Licensing and availability</h3><table>${item("Experience", `${application.yearsExperience} years`)}${item("Driving licence", application.licenseNumber)}${item("Transport permit", application.transportPermit)}${item("Insurance valid until", application.insuranceValidUntil)}${item("Languages", application.languages.join(", "))}${item("Other languages", application.otherLanguages)}${item("Availability", application.availability.join(", "))}</table>
   <h3>Vehicle</h3><table>${item("Vehicle", `${application.vehicleMake} ${application.vehicleModel} (${application.vehicleYear})`)}${item("Plate", application.plateNumber)}${item("Colour", application.vehicleColor)}${item("Type", application.vehicleType)}${item("Seats", application.seats)}${item("Luggage capacity", application.luggageCapacity)}${item("Amenities", application.amenities.join(", "))}</table>
   <h3>Coverage</h3><table>${item("Ride starting location", application.serviceBase)}${item("Coverage", application.coverageCountries)}${item("Routes", application.usualRoutes)}${item("Notes", application.notes)}</table>

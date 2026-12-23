@@ -39,6 +39,11 @@ test("manual return requests: one owner notification and a localized passenger r
     const args = queued.mock.calls.at(-1).arguments;
     const admin = require("../lib/booking-email.cjs").ownerAlert(args[1],"Nova rezervacija",...args.slice(3));
     assert.match(admin.html,/<html lang="hr">/);
+    for(const html of [admin.html,email.html]) {
+      const links = html.match(/<a [^>]*>/g);
+      assert.ok(links.some(link=>link.includes("aurora-button")));
+      for (const link of links.filter(link=>!link.includes("aurora-button"))) assert.ok(link.includes("#ed5aa6"),link);
+    }
     assert.match(admin.html,/Otvori povratnu vožnju/);
     assert.match(admin.html,/mailto:guest@example.org\?subject=/);
     assert.ok(!admin.html.includes("/track/"));
