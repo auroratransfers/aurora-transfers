@@ -140,7 +140,7 @@ function setLastUpdated(value = new Date(), error = false) {
 
 async function session() {
   const data = await api("/api/admin-session");
-  $("[data-view=admins]").hidden = !data.owner;
+  $("[data-view=admins]").hidden = !data.superAdmin;
   if (data.authenticated) {
     setLoggedIn(true);
     await showView("overview");
@@ -537,7 +537,7 @@ function deviceConnection(driver) {
 
 async function loadAdmins() {
   const data=await api("/api/admin-data?resource=admins");
-  $("#accountList").innerHTML=data.admins.map(a=>`<div class="panel split-heading"><strong>${esc(a.email)}</strong>${a.email===data.owner?"Super admin":a.enabled?`<button class="secondary-button" data-disable="${esc(a.email)}">Disable</button>`:"Disabled"}</div>`).join("");
+  $("#accountList").innerHTML=data.admins.map(a=>`<div class="panel split-heading"><strong>${esc(a.email)}</strong>${a.superAdmin?"Super admin":a.enabled?`<button class="secondary-button" data-disable="${esc(a.email)}">Disable</button>`:"Disabled"}</div>`).join("");
   $("#mailStatus").textContent=(data.mailReady?"Configured":"Email configuration missing")+" · "+data.pending+" pending";
   $("#retryMail").disabled=!data.mailReady || !data.pending;
 }

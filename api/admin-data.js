@@ -2,6 +2,7 @@ const { withDatabase } = require("../lib/db.cjs");
 const { body, fail, method } = require("../lib/http.cjs");
 const { clean, hashToken, randomToken, currentAdmin } = require("../lib/security.cjs");
 const { appendEvent, transitionRide } = require("../lib/rides.cjs");
+const { OWNER, isSuperAdmin, manage } = require("../lib/accounts.cjs");
 const { lookupFlight } = require("../lib/flight-status.cjs");
 
 function query(req) {
@@ -93,10 +94,11 @@ async function getData(sql, req) {
   const params = query(req);
   const resource = params.get("resource") || "overview";
   if (resource === "admins") {
-    const {OWNER}=require("../lib/accounts.cjs");
-    if(req.adminEmail!==OWNER) throw Object.assign(new Error("Owner only"),{status:403});
+    if(!isSuperAdmin(req.admin)) throw Object.assign(new Error("Super admin only"),{status:403});
     const [mail]=await sql`select count(*)::int pending from notification_outbox where recipient_id=${OWNER} and channel='email' and status in ('pending','failed','processing')`;
-    return {owner:OWNER,admins:await sql`select email,enabled from admin_accounts order by email`,pending:mail.pending,mailReady:Boolean(process.env.RESEND_API_KEY && process.env.BOOKING_FROM_EMAIL)};
+    const rows = await sql`select email,enabled,is_super_admin from admin_accounts order by email`;
+    const admins = rows.map(account=>({email:account.email,enabled:account.enabled,superAdmin:isSuperAdmin(account)}));
+    return {owner:OWNER,admins,pending:mail.pending,mailReady:Boolean(process.env.RESEND_API_KEY && process.env.BOOKING_FROM_EMAIL)};
   }
   if (resource === "overview") {
     const [counts, rides, incidents, drivers] = await Promise.all([
@@ -211,8 +213,9 @@ async function getData(sql, req) {
 
 async function postAction(sql, req) {
   const data = body(req); const action = clean(data.action, 50);
-  if (["save_admin","disable_admin"].includes(action)) return require("../lib/accounts.cjs").manage(sql,req.adminEmail,data);
-  if (action==="retry_mail" && req.adminEmail===require("../lib/accounts.cjs").OWNER) {
+  if (["save_admin","disable_admin"].includes(action)) return manage(sql,req.admin,data);
+  if (action==="retry_mail") {
+    if (!isSuperAdmin(req.admin)) throw Object.assign(new Error("Super admin only"),{status:403});
     await require("../lib/mail.cjs").deliver(sql,true);
     return {};
   }
@@ -349,7 +352,8 @@ async function postAction(sql, req) {
 module.exports = async (req,res) => {
   if (!method(req,res,["GET","POST"])) return;
   try {
-    req.adminEmail=await withDatabase(sql=>currentAdmin(sql,req));
+    req.admin=await withDatabase(sql=>currentAdmin(sql,req));
+    req.adminEmail=req.admin?.email;
     if(!req.adminEmail) return res.status(401).json({ok:false,error:"Authentication required"});
     const result=await withDatabase((sql)=>req.method === "GET" ? getData(sql,req) : postAction(sql,req));
     return res.status(200).json({ok:true,...result});
