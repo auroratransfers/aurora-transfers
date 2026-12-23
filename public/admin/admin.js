@@ -588,6 +588,23 @@ $("#accountForm").onsubmit=async e=>{
   finally{$("#accountSave").disabled=false;}
 };
 $("#accountDialog").onclose=()=>$("#accountForm").reset();
+const disableDialog=$("#disableDialog");
+$("#disableForm").onsubmit=async event=>{
+  event.preventDefault();
+  const email=event.target.elements.email.value;
+  const submit=$("#disableConfirm");
+  if(!email || submit.disabled || !disableDialog.open) return;
+  submit.disabled=true;
+  try {
+    await accountAction({action:"disable_admin",email});
+    disableDialog.close();
+  } catch(err) {
+    if(disableDialog.open) $("#disableError").textContent=err.message;
+    else monitorErrors(err);
+  } finally {
+    submit.disabled=false;
+  }
+};
 $("#addAdmin").onclick=()=>editAccount();
 function composeTeamMail(to){
   const form=$("#teamForm");
@@ -617,7 +634,11 @@ $("#accountList").onclick=e=>{
   const {disable,email,reset}=button.dataset;
   if(email) composeTeamMail(email);
   if(reset) editAccount(reset);
-  if(disable && confirm("Disable "+disable+"?")) accountAction({action:"disable_admin",email:disable}).catch(monitorErrors);
+  if(disable && !$("#disableConfirm").disabled) {
+    $("#disableForm").elements.email.value=disable;
+    $("#disableError").textContent="";
+    disableDialog.showModal();
+  }
 };
 $("#retryMail").onclick=()=>accountAction({action:"retry_mail"}).catch(monitorErrors);
 

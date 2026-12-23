@@ -2313,4 +2313,6 @@ dialog::backdrop {
 .team-modal p {font-size:.82rem;overflow-wrap:anywhere}
 .team-modal [role=alert] {color:var(--red)}
 .team-modal [role=alert]:empty {display:none}
+.disable-actions {display:flex;flex-wrap:wrap;gap:8px}
+.disable-actions button {flex:1 0 auto}
 @media(min-width:720px){.team-modal .dialog-form input,.team-modal textarea {font-size:.875rem}}

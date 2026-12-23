@@ -237,6 +237,18 @@
       <button id="accountSave" class="primary-button compact">Add admin</button>
     </form>
   </dialog>
+  <dialog id="disableDialog" class="team-modal" aria-labelledby="disableTitle" aria-describedby="disableNotice">
+    <form id="disableForm" class="dialog-form">
+      <div class="dialog-head"><h2 id="disableTitle">Disable account?</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <label>Email<input name="email" type="email" readonly></label>
+      <p id="disableNotice">This admin will lose access immediately. Their activity history will remain available.</p>
+      <p role="alert" id="disableError"></p>
+      <div class="disable-actions">
+        <button type="button" class="secondary-button" data-close-dialog autofocus>Cancel</button>
+        <button type="submit" class="danger-button" id="disableConfirm"><svg aria-hidden="true"><use href="#i-user-round-minus"/></svg>Disable account</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="teamDialog" class="team-modal">
     <form id="teamForm" class="dialog-form">
       <div class="dialog-head"><h2>Team email</h2><button type="button" class="icon-button" data-close-dialog aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
